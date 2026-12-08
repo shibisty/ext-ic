@@ -10,6 +10,15 @@ const MIRROR_KEY = 'ic.appearance';
 
 export interface Appearance { theme: Theme; a11y: A11yPrefs }
 
+const DIR_KEY = 'ic.dir';
+
+/** Remembers lang/dir so the next page load starts in the right direction. */
+export function rememberLanguage(doc: Document, lang: string, dir: 'ltr' | 'rtl'): void {
+  doc.documentElement.lang = lang;
+  doc.documentElement.dir = dir;
+  try { localStorage.setItem(DIR_KEY, JSON.stringify({ lang, dir })); } catch { /* storage blocked */ }
+}
+
 export function resolveTheme(theme: Theme, win: Window): 'light' | 'dark' {
   if (theme !== 'system') return theme;
   try { return win.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch { return 'light'; }
@@ -24,6 +33,11 @@ export function applyAppearance(doc: Document, a: Appearance): void {
 
 /** Synchronous best-effort apply from the mirror; returns false when there is none. */
 export function applyMirroredAppearance(doc: Document): boolean {
+  try {
+    const l = JSON.parse(localStorage.getItem(DIR_KEY) ?? 'null') as { lang?: string; dir?: string } | null;
+    if (l?.dir === 'rtl' || l?.dir === 'ltr') doc.documentElement.dir = l.dir;
+    if (typeof l?.lang === 'string') doc.documentElement.lang = l.lang;
+  } catch { /* ignore */ }
   let raw: string | null = null;
   try { raw = localStorage.getItem(MIRROR_KEY); } catch { return false; }
   if (!raw) return false;

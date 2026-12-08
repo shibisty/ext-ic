@@ -248,7 +248,7 @@ select, input[type="text"], input[type="number"] {
   padding: 5px 10px;
   cursor: pointer;
 }
-.segmented button + button { border-left: 1px solid var(--border); }
+.segmented button + button { border-inline-start: 1px solid var(--border); }
 .segmented button.is-active { background: var(--accent); color: var(--accent-contrast); }
 
 /* ---- Main body ---------------------------------------------------------- */
@@ -533,7 +533,7 @@ button.btn-ghost:hover { background: var(--bg-inset); color: var(--text); }
   font-size: calc(10px * var(--fs, 1));
   font-weight: 700;
   text-transform: uppercase;
-  margin-right: 6px;
+  margin-inline-end: 6px;
 }
 .preset-item__actions { display: flex; gap: 4px; }
 
@@ -759,7 +759,7 @@ body.is-tab { width: 100%; max-width: 760px; margin: 0 auto; min-height: 100vh; 
 .btn-danger:hover { filter: brightness(1.08); background: var(--error); }
 .notice {
   display: flex; flex-direction: column; gap: 8px; margin: 8px 0; padding: 10px 12px;
-  border: 1px solid var(--border); border-left: 3px solid var(--warn);
+  border: 1px solid var(--border); border-inline-start: 3px solid var(--warn);
   border-radius: var(--radius-md); background: var(--bg-elevated); font-size: calc(12px * var(--fs, 1));
 }
 .notice[hidden] { display: none; }
@@ -849,7 +849,7 @@ html[data-targets="large"] .settings-checkbox input { width: 20px; height: 20px;
 }
 .segmented__item input:checked + span { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); font-weight: 600; }
 .segmented__item input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
-.a11y-switch .settings-hint { margin: 2px 0 0 23px; }
+.a11y-switch .settings-hint { margin-block: 2px 0; margin-inline: 23px 0; }
 .settings-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 
 /* Welcome dialog */
@@ -881,3 +881,32 @@ html[data-targets="large"] .settings-checkbox input { width: 20px; height: 20px;
 .tour__actions { display: flex; justify-content: flex-end; gap: 8px; }
 html[data-contrast="high"] .tour__hole { box-shadow: 0 0 0 4px var(--text), 0 0 0 9999px rgba(0, 0, 0, .8); }
 #engine-status[tabindex="0"] { cursor: pointer; }
+
+/* ---- v1.3: right-to-left languages (ar, fa, he) ------------------------ */
+/* <html dir="rtl"> is set from the UI language. Flex/grid layouts and the
+   logical properties above flip on their own; these are the exceptions. */
+[dir="rtl"] #btn-settings-back { transform: scaleX(-1); }
+[dir="rtl"] .progress-fill.is-indeterminate { animation-name: indet-rtl; }
+@keyframes indet-rtl {
+  0% { transform: translateX(100%); }
+  100% { transform: translateX(-250%); }
+}
+/* Pixel geometry stays left-to-right: the image is not mirrored. */
+.crop-stage, .crop-fields { direction: ltr; }
+/* "93 KB → 22 KB" is data; keep it in reading order of the numbers. */
+.size-line { unicode-bidi: isolate; direction: ltr; display: inline-block; }
+[dir="rtl"] .queue-item__meta { text-align: start; }
+/* Letter-spacing breaks joined (Arabic, Persian) and conjunct scripts
+   (Indic, Thai, Amharic); uppercase is meaningless there. */
+:is(html[lang="ar"], html[lang="fa"], html[lang="he"], html[lang="hi"], html[lang="bn"], html[lang="gu"],
+    html[lang="mr"], html[lang="kn"], html[lang="ta"], html[lang="te"], html[lang="ml"], html[lang="th"],
+    html[lang="am"]) * {
+  letter-spacing: normal !important;
+}
+/* Monospace fonts draw Arabic letters unjoined: words use the UI font there
+   (numbers and file sizes stay monospace). */
+:is(html[lang="ar"], html[lang="fa"], html[lang="he"], html[lang="hi"], html[lang="bn"], html[lang="gu"],
+    html[lang="mr"], html[lang="kn"], html[lang="ta"], html[lang="te"], html[lang="ml"], html[lang="th"],
+    html[lang="am"]) :is(.badge, .preset-item__meta, .crop-row__status) {
+  font-family: var(--font-ui);
+}

@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { newPresetId, summarizePreset, upsertPreset, type Preset } from '../../src/core/presets';
 import { LOG_LIMIT, addLogEntry, formatBytes, formatSizeDelta, formatTimeAgo } from '../../src/core/log';
-import { t } from '../../src/i18n';
+import { ensureLang, t } from '../../src/i18n';
+
+beforeAll(async () => { await ensureLang('ru'); });
 
 const preset = (over: Partial<Preset> = {}): Preset => ({
   id: 'p1', name: 'Web', format: 'png', quality: 90, resizeMode: 'none', resizeW: '', resizeH: '',

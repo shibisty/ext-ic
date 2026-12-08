@@ -1,13 +1,15 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { change, file, mountApp } from '../helpers/app-harness';
 import { closeTopModal } from '../../src/ui/views/modal';
+import { LANGS, loadDictionary } from '../../src/i18n';
 
 const FRESH = { onboarding: { welcomed: false, tour: 'pending' as const } };
 const html = () => document.documentElement;
 
 afterEach(() => {
+  // Esc ends a running tour properly (it also removes its key listener).
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   while (closeTopModal());
-  document.querySelector('.tour')?.remove();
 });
 
 describe('first run', () => {
@@ -41,6 +43,7 @@ describe('first run', () => {
     const sel = h.$<HTMLSelectElement>('.welcome-modal [data-welcome="lang"]');
     sel.focus();
     change(sel, 'uk');
+    await h.flush();
     expect(h.$('.welcome-modal h2').textContent).toBe('Ласкаво просимо до Конвертера зображень');
     expect(html().lang).toBe('uk');
     expect((document.activeElement as HTMLElement).dataset.welcome).toBe('lang');
@@ -109,20 +112,23 @@ describe('accessibility in Settings', () => {
     expect(h.$<HTMLElement>('.app-body').inert).toBe(false);
   });
 
-  it('language list: automatic + 12 languages by their own names', async () => {
+  it('language list: automatic + 53 languages by their own names', async () => {
     const h = await mountApp();
     h.$('#btn-settings').click();
     const opts = h.$$<HTMLOptionElement>('select[name="lang"] option');
-    expect(opts.map((o) => o.value)).toEqual(['auto', 'en', 'ru', 'uk', 'de', 'fr', 'es', 'it', 'pl', 'pt-BR', 'tr', 'ja', 'zh-CN']);
+    expect(opts.map((o) => o.value)).toEqual(['auto', ...LANGS]);
+    expect(opts).toHaveLength(54);
     expect(opts.find((o) => o.value === 'ja')!.textContent).toBe('日本語');
     expect(opts.find((o) => o.value === 'ja')!.lang).toBe('ja');
   });
 
   it('"auto" follows the browser language', async () => {
     const h = await mountApp({ deps: { navigatorLanguages: ['es-MX'] } });
-    expect(h.app.lang).toBe('es');
-    expect(h.$('#btn-add-files').textContent).toContain('Añadir archivos');
-    expect(h.$('#btn-settings').getAttribute('aria-label')).toBe('Ajustes');
+    expect(h.app.lang).toBe('es-419');
+    const es419 = await loadDictionary('es-419');
+    expect(h.$('#btn-add-files').textContent).toContain(es419.addFiles);
+    expect(h.$('#btn-settings').getAttribute('aria-label')).toBe(es419.settings);
+    expect(document.documentElement.lang).toBe('es-419');
   });
 
   it('screen reader announcements (and silence when turned off)', async () => {
@@ -159,5 +165,32 @@ describe('accessibility in Settings', () => {
     for (const sel of h.$$<HTMLSelectElement>('.queue-item-panel select')) {
       expect(document.querySelector(`label[for="${sel.id}"]`), sel.dataset.role ?? sel.id).toBeTruthy();
     }
+  });
+});
+
+describe('right-to-left languages', () => {
+  afterEach(() => { document.documentElement.dir = ''; });
+
+  it.each(['ar', 'fa', 'he'] as const)('%s switches the page to dir=rtl and back', async (lang) => {
+    const h = await mountApp({ settings: { lang } });
+    expect(document.documentElement.dir).toBe('rtl');
+    expect(document.documentElement.lang).toBe(lang);
+    h.app.updateSettings({ lang: 'de' });
+    await h.flush();
+    expect(document.documentElement.dir).toBe('ltr');
+  });
+
+  it('tabs: ← moves forward in RTL', async () => {
+    const h = await mountApp({ settings: { lang: 'ar' } });
+    const tabs = h.$$<HTMLButtonElement>('#tabbar [role="tab"]');
+    tabs[0]!.focus();
+    tabs[0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+    expect(h.app.activeTab).toBe('presets');
+  });
+
+  it('the collapsed-row marker points to where the text starts', async () => {
+    const h = await mountApp({ settings: { lang: 'he' } });
+    h.app.addFiles([file('a.png')]);
+    expect(h.$$('.queue-item__actions button').map((b) => b.textContent)).toContain('◂');
   });
 });

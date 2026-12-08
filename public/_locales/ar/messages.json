@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "محوّل الصور (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "تحويل الصور وتغيير حجمها واقتصاصها وضغطها محليًا باستخدام ImageMagick WebAssembly. لا يتم رفع أي شيء."
+  },
+  "contextMenuConvert": {
+    "message": "التحويل باستخدام Image Converter"
+  },
+  "contextMenuOpenPanel": {
+    "message": "فتح لوحة Image Converter"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Képátalakító (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "Képek helyi átalakítása, átméretezése, körülvágása és tömörítése ImageMagick WebAssemblyvel. Semmi sem töltődik fel."
+  },
+  "contextMenuConvert": {
+    "message": "Átalakítás az Image Converter segítségével"
+  },
+  "contextMenuOpenPanel": {
+    "message": "Az Image Converter panel megnyitása"
+  }
+}

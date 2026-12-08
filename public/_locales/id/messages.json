@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Konverter Gambar (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "Konversi, ubah ukuran, pangkas, dan kompres gambar secara lokal dengan ImageMagick WebAssembly. Tidak ada yang diunggah."
+  },
+  "contextMenuConvert": {
+    "message": "Konversi dengan Image Converter"
+  },
+  "contextMenuOpenPanel": {
+    "message": "Buka panel Image Converter"
+  }
+}

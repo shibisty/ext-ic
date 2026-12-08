@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Convertidor de imágenes (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "Convierte, cambia el tamaño, recorta y comprime imágenes localmente con ImageMagick WebAssembly. No se sube nada."
+  },
+  "contextMenuConvert": {
+    "message": "Convertir con Image Converter"
+  },
+  "contextMenuOpenPanel": {
+    "message": "Abrir el panel de Image Converter"
+  }
+}

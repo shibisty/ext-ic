@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Billedkonverter (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "Konvertér, tilpas, beskær og komprimer billeder lokalt med ImageMagick WebAssembly. Intet uploades."
+  },
+  "contextMenuConvert": {
+    "message": "Konvertér med Image Converter"
+  },
+  "contextMenuOpenPanel": {
+    "message": "Åbn Image Converter-panelet"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Afbeeldingsconverter (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "Converteer, schaal, snijd bij en comprimeer afbeeldingen lokaal met ImageMagick WebAssembly. Er wordt niets geüpload."
+  },
+  "contextMenuConvert": {
+    "message": "Converteren met Image Converter"
+  },
+  "contextMenuOpenPanel": {
+    "message": "Paneel van Image Converter openen"
+  }
+}

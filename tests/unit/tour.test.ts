@@ -98,3 +98,25 @@ describe('placeCard', () => {
     expect(placeCard({ top: 100, bottom: 560, left: 200 }, card, vp)).toEqual({ top: 442, left: 72 });
   });
 });
+
+describe('right-to-left', () => {
+  afterEach(() => { document.documentElement.dir = ''; });
+
+  it('← is "next" and → is "back" in RTL', () => {
+    document.documentElement.dir = 'rtl';
+    const { tour } = mount();
+    tour.start();
+    key('ArrowLeft');
+    expect(tour.currentId).toBe('b');
+    key('ArrowRight');
+    expect(tour.currentId).toBe('a');
+    tour.end(false);
+  });
+
+  it('the card aligns with the target\'s right edge', () => {
+    expect(placeCard({ top: 40, bottom: 80, left: 300, right: 360 }, { width: 300, height: 150 }, { width: 380, height: 600 }, true))
+      .toEqual({ top: 90, left: 60 });
+    // clamped at the left margin when the target is narrow and near the left
+    expect(placeCard({ top: 40, bottom: 80, left: 10, right: 40 }, { width: 300, height: 150 }, { width: 380, height: 600 }, true).left).toBe(8);
+  });
+});

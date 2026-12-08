@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "இமேஜ் கன்வெர்ட்டர் (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "ImageMagick WebAssembly மூலம் படங்களைச் சாதனத்திலேயே மாற்றலாம், அளவு மாற்றலாம், செதுக்கலாம், சுருக்கலாம். எதுவும் பதிவேற்றப்படாது."
+  },
+  "contextMenuConvert": {
+    "message": "Image Converter மூலம் மாற்று"
+  },
+  "contextMenuOpenPanel": {
+    "message": "Image Converter பேனலைத் திற"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "ഇമേജ് കൺവെർട്ടർ (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "ImageMagick WebAssembly ഉപയോഗിച്ച് ചിത്രങ്ങൾ ഉപകരണത്തിൽ തന്നെ പരിവർത്തനം, റീസൈസ്, ക്രോപ്പ്, കംപ്രസ് ചെയ്യാം. ഒന്നും അപ്‌ലോഡ് ആകില്ല."
+  },
+  "contextMenuConvert": {
+    "message": "Image Converter ഉപയോഗിച്ച് പരിവർത്തനം ചെയ്യുക"
+  },
+  "contextMenuOpenPanel": {
+    "message": "Image Converter പാനൽ തുറക്കുക"
+  }
+}

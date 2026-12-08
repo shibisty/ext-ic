@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Trình chuyển đổi hình ảnh (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "Chuyển đổi, đổi kích thước, cắt và nén hình ảnh ngay trên máy bằng ImageMagick WebAssembly. Không tải lên bất cứ thứ gì."
+  },
+  "contextMenuConvert": {
+    "message": "Chuyển đổi bằng Image Converter"
+  },
+  "contextMenuOpenPanel": {
+    "message": "Mở bảng Image Converter"
+  }
+}

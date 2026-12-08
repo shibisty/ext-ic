@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "ইমেজ কনভার্টার (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "ImageMagick WebAssembly দিয়ে ডিভাইসেই ছবি কনভার্ট, রিসাইজ, ক্রপ ও কম্প্রেস করুন। কিছুই আপলোড হয় না।"
+  },
+  "contextMenuConvert": {
+    "message": "Image Converter দিয়ে কনভার্ট করুন"
+  },
+  "contextMenuOpenPanel": {
+    "message": "Image Converter প্যানেল খুলুন"
+  }
+}

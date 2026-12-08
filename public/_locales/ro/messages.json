@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Convertor de imagini (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "Convertiți, redimensionați, decupați și comprimați imagini local cu ImageMagick WebAssembly. Nu se încarcă nimic."
+  },
+  "contextMenuConvert": {
+    "message": "Convertiți cu Image Converter"
+  },
+  "contextMenuOpenPanel": {
+    "message": "Deschideți panoul Image Converter"
+  }
+}

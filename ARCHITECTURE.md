@@ -1,4 +1,4 @@
-# ext-ic (Image Converter) architecture — v1.2.0
+# ext-ic (Image Converter) architecture — v1.3.0
 
 ## Layers
 
@@ -59,20 +59,32 @@ converting at that moment.
 Firefox — `background.scripts` + `sidebar_action`, no `sidePanel` permission, Firefox 140+
 (needed for `data_collection_permissions: none`).
 
-## Languages (v1.2)
+## Languages (v1.3)
 
-- `i18n/languages.ts`: the 12 languages, their native names, and `resolveLang()` for
-  *Automatic*: walks `navigator.languages`, maps `pt-*` → `pt-BR`, `zh-*` → `zh-CN`,
-  `be` → `ru`, otherwise English.
-- `i18n/locales/en.ts` is the reference. Every other file is typed `Messages =
-  Record<MessageKey, string>`, so a missing key is a compile error; `tests/unit/i18n.test.ts`
-  also checks placeholders (`{n}`, `{host}`…), empty strings and untranslated copies.
+- `i18n/languages.ts`: the 53 UI languages (the Chrome Web Store list; `en_US` exists only as
+  a store locale and equals `en`), their native names, `RTL_LANGS` (ar, fa, he) and
+  `matchLang()` for *Automatic*: exact tag first, then regional rules (`en-AU/IN/…` → `en-GB`,
+  `es-<not ES>` → `es-419`, `pt-<not BR>` → `pt-PT`, `zh-TW/HK/MO/Hant` → `zh-TW`), then
+  aliases (`nb/nn` → `no`, `tl` → `fil`, `iw` → `he`, `in` → `id`, `be` → `ru`), else English.
+- `i18n/locales/en.ts` is the reference and is bundled. Every other `locales/<lang>.ts` is
+  typed `Messages = Record<MessageKey, string>` (a missing key is a compile error) and loaded
+  on demand through `import.meta.glob` — Vite emits one small chunk per language, so the popup
+  parses only English plus the active dictionary. `ensureLang()` must finish before `t()`;
+  `App.resolveLanguage()` awaits it at start-up and on every language change (latest wins).
 - Messages are plain strings with `{name}` placeholders (no functions), so dictionaries are
   data and easy to hand to translators. Plurals are avoided by wording ("Images added: 3").
+- `scripts/check-locale.mjs <lang>` validates one language (keys and order, placeholders,
+  untranslated long strings, store limits, the tour quoting the real context-menu label);
+  `tests/unit/i18n.test.ts` runs the same checks for all of them.
+- Right-to-left: `<html dir="rtl">` (also mirrored in localStorage for the first paint).
+  The CSS uses logical properties (`margin-inline-*`, `border-inline-start`); the exceptions
+  are in the "right-to-left" block of `app.css` (mirrored back arrow, reversed progress
+  animation, crop editor and size line kept LTR). The tour and the tabs map ←/→ to the
+  reading direction, and the tour card aligns with the target's right edge.
+- Complex scripts (Arabic, Persian, Hebrew, Indic, Thai, Amharic): `letter-spacing` is reset
+  and badges use the UI font instead of the monospace one — both broke Arabic letter joining.
 - Relative times in the log use `Intl.RelativeTimeFormat`.
-- Store strings are in `public/_locales/<code>/messages.json` (checked for the 132-character
-  description limit).
-- `settings.lang` is `'auto'` by default; v1.0 values `'en'`/`'ru'` are kept.
+- `settings.lang` is `'auto'` by default; earlier stored values stay valid.
 
 ## Accessibility and first run (v1.2)
 
@@ -122,9 +134,11 @@ Firefox — `background.scripts` + `sidebar_action`, no `sidePanel` permission, 
 
 ## Tests
 
-- `tests/unit` (Vitest + jsdom, 154 tests): command, capabilities, settings (including the
+- `tests/unit` (Vitest + jsdom, 300 tests): command, capabilities, settings (including the
   v1.0 migration, language and onboarding), filenames, zip (own archive parser), crop,
-  presets/log, i18n (12 dictionaries, placeholders, `_locales`, language matching), a11y and
+  presets/log, i18n (53 dictionaries loaded on demand, keys/order, placeholders, regional
+  variants really differ, 54 `_locales`, the tour quoting the menu label, language matching),
+  right-to-left (dir, mirrored keys, card placement), a11y and
   the appearance mirror, the tour (skipping, keyboard, focus trap, placement), IndexedDB
   (fake-indexeddb), the engine (timeout, restart, stderr), the converter (routes, fallback,
   signatures), the context menu, the UI controller on the real `popup.html` markup, and the
@@ -132,10 +146,11 @@ Firefox — `background.scripts` + `sidebar_action`, no `sidePanel` permission, 
 - `tests/e2e/convert.e2e.mjs` (Playwright + the real `magick.wasm` in Chromium, 23 checks):
   PNG→JPG, PNG→WebP with resize, WebP input, crop, AVIF → readable error, broken file,
   ZIP with a Cyrillic name, settings kept after reload.
-- `tests/e2e/onboarding.e2e.mjs` (23 checks): the install opens the welcome tab, 150 % text
+- `tests/e2e/onboarding.e2e.mjs` (29 checks): the install opens the welcome tab, 150 % text
   and high contrast in real CSS, language switch, the tour in the tab view (9 steps) and in a
   570-px popup (10 steps) with the card always inside the window and never covering the
-  control, Esc, reduced motion, welcome only once.
+  control, Esc, Arabic loaded on demand with a mirrored layout and a ←-driven tour, reduced
+  motion, welcome only once.
 - `addons-linter` for the Firefox build: 0 errors; 2 expected warnings (the dynamic
   `import()` used to restart the worker; `data_collection_permissions` on Firefox for Android,
   which is not a target — there is no side panel there).
@@ -188,8 +203,10 @@ the metadata for the log).
 
 ### 8. Translations
 
-Have native speakers review the Claude-made dictionaries (uk, de, fr, es, it, pl, pt-BR, tr,
-ja, zh-CN). Each file is self-contained data, so a reviewer only needs `en.ts` and their file.
+Have native speakers review the Claude-made dictionaries (52 languages). Each file is
+self-contained data, so a reviewer only needs `en.ts` and their file, then runs
+`node scripts/check-locale.mjs <lang>`. A crowd-translation service (Crowdin, Weblate) can
+import/export these files with a small converter if the project grows.
 
 ### Not recommended
 

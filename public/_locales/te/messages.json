@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "ఇమేజ్ కన్వర్టర్ (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "ImageMagick WebAssembly తో ఇమేజ్‌లను మీ పరికరంలోనే కన్వర్ట్, రీసైజ్, క్రాప్, కంప్రెస్ చేయండి. ఏదీ అప్‌లోడ్ కాదు."
+  },
+  "contextMenuConvert": {
+    "message": "Image Converter తో కన్వర్ట్ చేయండి"
+  },
+  "contextMenuOpenPanel": {
+    "message": "Image Converter ప్యానెల్‌ను తెరవండి"
+  }
+}

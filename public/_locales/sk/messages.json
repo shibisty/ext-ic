@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Prevodník obrázkov (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "Prevádzajte obrázky, meňte ich veľkosť, orezávajte a komprimujte ich lokálne s ImageMagick WebAssembly. Nič sa neodovzdáva."
+  },
+  "contextMenuConvert": {
+    "message": "Previesť pomocou Image Converter"
+  },
+  "contextMenuOpenPanel": {
+    "message": "Otvoriť panel Image Converter"
+  }
+}

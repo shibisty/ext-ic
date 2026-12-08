@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "مبدل تصویر (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "تبدیل، تغییر اندازه، برش و فشرده‌سازی تصاویر به‌صورت محلی با ImageMagick WebAssembly. هیچ چیزی بارگذاری نمی‌شود."
+  },
+  "contextMenuConvert": {
+    "message": "تبدیل با Image Converter"
+  },
+  "contextMenuOpenPanel": {
+    "message": "باز کردن پانل Image Converter"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Μετατροπέας εικόνων (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "Μετατροπή, αλλαγή μεγέθους, περικοπή και συμπίεση εικόνων τοπικά με ImageMagick WebAssembly. Χωρίς μεταφόρτωση."
+  },
+  "contextMenuConvert": {
+    "message": "Μετατροπή με το Image Converter"
+  },
+  "contextMenuOpenPanel": {
+    "message": "Άνοιγμα πλαισίου του Image Converter"
+  }
+}

@@ -1,6 +1,6 @@
 {
   "name": "ext-ic",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "description": "Image Converter (ImageMagick WASM) \u2014 browser extension for Chrome and Firefox",
   "type": "module",

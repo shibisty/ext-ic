@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Конвертор слика (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "Конвертујте, мењајте величину, опсецајте и компримујте слике локално помоћу ImageMagick WebAssembly. Ништа се не отпрема."
+  },
+  "contextMenuConvert": {
+    "message": "Конвертуј помоћу Image Converter"
+  },
+  "contextMenuOpenPanel": {
+    "message": "Отвори панел Image Converter"
+  }
+}

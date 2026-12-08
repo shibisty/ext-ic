@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Vaizdų keitiklis (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "Konvertuokite, keiskite dydį, apkarpykite ir glaudinkite vaizdus vietoje su ImageMagick WebAssembly. Niekas neįkeliama."
+  },
+  "contextMenuConvert": {
+    "message": "Konvertuoti su Image Converter"
+  },
+  "contextMenuOpenPanel": {
+    "message": "Atidaryti Image Converter skydelį"
+  }
+}

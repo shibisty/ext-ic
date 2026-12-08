@@ -15,7 +15,7 @@ const check = (cond, label) => {
 const { ctx, url } = await launchWithExtension();
 
 /** Walks the tour with the keyboard; returns per-step layout facts. */
-async function walkTour(page) {
+async function walkTour(page, forwardKey = 'ArrowRight') {
   const steps = [];
   for (let i = 0; i < 20; i++) {
     const info = await page.evaluate(() => {
@@ -34,7 +34,7 @@ async function walkTour(page) {
     });
     if (!info) break;
     steps.push(info);
-    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press(forwardKey);
   }
   return steps;
 }
@@ -70,9 +70,12 @@ try {
 
   // 3. Language from the welcome dialog.
   await page.selectOption('.welcome-modal [data-welcome="lang"]', 'de');
-  check((await page.textContent('.welcome-modal h2')) === 'Willkommen beim Bildkonverter', 'dialog re-rendered in German');
+  // The German dictionary is a separate chunk: wait for it to arrive.
+  const de = await page.waitForFunction(() => document.querySelector('.welcome-modal h2')?.textContent === 'Willkommen beim Bildkonverter', null, { timeout: 5000 }).then(() => true, () => false);
+  check(de, 'dialog re-rendered in German (dictionary loaded on demand)');
   check(await page.evaluate(() => document.documentElement.lang) === 'de', 'html lang=de');
   await page.selectOption('.welcome-modal [data-welcome="lang"]', 'en');
+  await page.waitForFunction(() => document.querySelector('.welcome-modal h2')?.textContent === 'Welcome to Image Converter');
 
   // 4. Tour in the tab view (no tab/side-panel buttons there → 9 steps).
   await page.click('[data-welcome="tour"]');
@@ -110,7 +113,26 @@ try {
   await popup.keyboard.press('Escape');
   check(!(await popup.$('.tour')) && (await popup.evaluate(() => document.activeElement?.id)) === 'btn-tour', 'Esc closes the tour, focus back on ?');
 
-  // 8. Reduced motion stops the progress animation.
+  // 8. Arabic: the dictionary chunk loads, the page mirrors, the tour follows the reading direction.
+  await popup.evaluate(async () => { window.icApp.updateSettings({ lang: 'ar' }); await window.icApp.whenLanguageReady(); });
+  const rtl = await popup.evaluate(() => {
+    const add = document.querySelector('#btn-add-files').getBoundingClientRect();
+    const gear = document.querySelector('#btn-settings').getBoundingClientRect();
+    return { dir: document.documentElement.dir, lang: document.documentElement.lang, text: document.querySelector('#btn-convert-all').textContent, gearLeft: gear.left, width: innerWidth, addRight: add.right };
+  });
+  check(rtl.dir === 'rtl' && rtl.lang === 'ar' && /[\u0600-\u06FF]/.test(rtl.text), `Arabic loaded, dir=rtl ("${rtl.text}")`);
+  check(rtl.gearLeft < rtl.width / 2, `layout mirrored: ⚙ is on the left (${Math.round(rtl.gearLeft)}px)`);
+  await popup.click('#btn-tour');
+  await popup.keyboard.press('ArrowLeft');
+  const rtlStep = await popup.evaluate(() => document.querySelector('.tour')?.dataset.step);
+  check(rtlStep === 'format', `RTL tour: ← goes forward (step "${rtlStep}")`);
+  const rtlSteps = await walkTour(popup, 'ArrowLeft');
+  check(rtlSteps.length === 9 && rtlSteps.every((s) => s.cardInside && !s.overlap && s.holeVisible), `RTL tour: remaining ${rtlSteps.length} steps inside the window`);
+  check(!(await popup.$('.tour')), 'RTL tour finished with ←');
+  await popup.evaluate(async () => { window.icApp.updateSettings({ lang: 'auto' }); await window.icApp.whenLanguageReady(); });
+  check(await popup.evaluate(() => document.documentElement.dir) === 'ltr', 'back to LTR');
+
+  // 9. Reduced motion stops the progress animation.
   await popup.evaluate(() => window.icApp.updateSettings({ a11y: { ...window.icApp.s.a11y, reduceMotion: true } }));
   await popup.evaluate(() => {
     const d = document.createElement('div');

@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Penukar Imej (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "Tukar, ubah saiz, pangkas dan mampatkan imej secara setempat dengan ImageMagick WebAssembly. Tiada apa-apa dimuat naik."
+  },
+  "contextMenuConvert": {
+    "message": "Tukar dengan Image Converter"
+  },
+  "contextMenuOpenPanel": {
+    "message": "Buka panel Image Converter"
+  }
+}

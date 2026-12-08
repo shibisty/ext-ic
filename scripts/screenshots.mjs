@@ -145,9 +145,12 @@ try {
   await page.setViewportSize(POPUP);
 
   // --- Another language ---------------------------------------------------
-  await page.evaluate(() => window.icApp.updateSettings({ lang: 'de' }));
+  await page.evaluate(async () => { window.icApp.updateSettings({ lang: 'de' }); await window.icApp.whenLanguageReady(); });
   await shot(page, 'language-de');
-  await page.evaluate(() => window.icApp.updateSettings({ lang: 'auto' }));
+  // Right-to-left: the whole layout mirrors (Arabic, Persian, Hebrew).
+  await page.evaluate(async () => { window.icApp.updateSettings({ lang: 'ar' }); await window.icApp.whenLanguageReady(); });
+  await shot(page, 'language-ar');
+  await page.evaluate(async () => { window.icApp.updateSettings({ lang: 'auto' }); await window.icApp.whenLanguageReady(); });
 
   // --- Side panel ---------------------------------------------------------
   const side = await ctx.newPage();

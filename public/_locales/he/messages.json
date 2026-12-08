@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "ממיר תמונות (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "המרה, שינוי גודל, חיתוך ודחיסה של תמונות באופן מקומי עם ImageMagick WebAssembly. שום דבר לא מועלה."
+  },
+  "contextMenuConvert": {
+    "message": "המרה באמצעות Image Converter"
+  },
+  "contextMenuOpenPanel": {
+    "message": "פתיחת החלונית של Image Converter"
+  }
+}

@@ -105,7 +105,11 @@ export async function mountApp(opts: { view?: ViewKind; settings?: Partial<Setti
   const app = new App(deps);
   await app.init();
   await app.startEngine();
-  const flush = async () => { for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0)); };
+  const flush = async () => {
+    for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0));
+    await app.whenLanguageReady();
+    for (let i = 0; i < 3; i++) await new Promise((r) => setTimeout(r, 0));
+  };
   await flush();
   return {
     app, deps, engine, repo, settings, saves, channel, flush,

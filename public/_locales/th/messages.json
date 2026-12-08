@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "ตัวแปลงรูปภาพ (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "แปลง ปรับขนาด ครอบตัด และบีบอัดรูปภาพภายในเครื่องด้วย ImageMagick WebAssembly โดยไม่มีการอัปโหลดใดๆ"
+  },
+  "contextMenuConvert": {
+    "message": "แปลงด้วย Image Converter"
+  },
+  "contextMenuOpenPanel": {
+    "message": "เปิดแผง Image Converter"
+  }
+}

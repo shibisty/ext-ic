@@ -2,7 +2,7 @@
  * Screen tour: dims the page, cuts a "hole" around one control at a time
  * and shows a card next to it.
  *
- * Keyboard: → / Enter — next, ← — back, Esc — leave. Tab stays inside the
+ * Keyboard: → / Enter — next, ← — back (mirrored in RTL), Esc — leave. Tab stays inside the
  * card. Steps whose target is missing or hidden (e.g. the side-panel button
  * inside the side panel) are skipped, so one step list fits every view.
  */
@@ -49,15 +49,18 @@ export function defaultIsVisible(el: Element): boolean {
 
 /** Card placement: below the target if it fits, else above, else clamped. Pure for tests. */
 export function placeCard(
-  target: { top: number; bottom: number; left: number },
+  target: { top: number; bottom: number; left: number; right?: number },
   card: { width: number; height: number },
   viewport: { width: number; height: number },
+  rtl = false,
 ): { top: number; left: number } {
   let top: number;
   if (target.bottom + GAP + card.height <= viewport.height - MARGIN) top = target.bottom + GAP;
   else if (target.top - GAP - card.height >= MARGIN) top = target.top - GAP - card.height;
   else top = Math.max(MARGIN, viewport.height - card.height - MARGIN);
-  const left = Math.min(Math.max(MARGIN, target.left), Math.max(MARGIN, viewport.width - card.width - MARGIN));
+  // Align with the target's start edge: left in LTR, right in RTL.
+  const start = rtl ? (target.right ?? target.left + card.width) - card.width : target.left;
+  const left = Math.min(Math.max(MARGIN, start), Math.max(MARGIN, viewport.width - card.width - MARGIN));
   return { top, left };
 }
 
@@ -91,6 +94,7 @@ export class Tour {
   private readonly isVisible: (el: Element) => boolean;
 
   get active(): boolean { return !!this.root; }
+  private get rtl(): boolean { return this.doc.documentElement.dir === 'rtl'; }
   get stepIds(): string[] { return this.steps.map((s) => s.id); }
   get currentId(): string | null { return this.steps[this.index]?.id ?? null; }
 
@@ -189,9 +193,10 @@ export class Tour {
     const win = this.doc.defaultView!;
     const box = this.card.getBoundingClientRect();
     const pos = placeCard(
-      { top: r.top - PAD, bottom: r.bottom + PAD, left: r.left },
+      { top: r.top - PAD, bottom: r.bottom + PAD, left: r.left, right: r.right },
       { width: box.width || 300, height: box.height || 160 },
       { width: win.innerWidth, height: win.innerHeight },
+      this.rtl,
     );
     this.card.style.top = `${pos.top}px`;
     this.card.style.left = `${pos.left}px`;
@@ -200,11 +205,14 @@ export class Tour {
   private handleKey(e: KeyboardEvent): void {
     if (!this.root) return;
     const onButton = (e.target as HTMLElement | null)?.tagName === 'BUTTON';
+    // "Forward" is the reading direction: → in LTR, ← in RTL.
+    const forward = this.rtl ? 'ArrowLeft' : 'ArrowRight';
+    const backward = this.rtl ? 'ArrowRight' : 'ArrowLeft';
     switch (e.key) {
-      case 'ArrowRight':
+      case forward:
         this.next();
         break;
-      case 'ArrowLeft':
+      case backward:
         this.back();
         break;
       case 'Enter':

@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "इमेज कन्व्हर्टर (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "ImageMagick WebAssembly वापरून इमेज स्थानिकरित्या रूपांतरित करा, आकार बदला, क्रॉप आणि कॉम्प्रेस करा. काहीही अपलोड होत नाही."
+  },
+  "contextMenuConvert": {
+    "message": "Image Converter ने रूपांतरित करा"
+  },
+  "contextMenuOpenPanel": {
+    "message": "Image Converter पॅनल उघडा"
+  }
+}

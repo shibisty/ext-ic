@@ -189,6 +189,7 @@ describe('App: settings, profiles, presets', () => {
     h.$<HTMLInputElement>('input[name="autoZip"]').click();
     expect(h.settings.current.autoZip).toBe(true);
     change(h.$('select[name="lang"]'), 'ru');
+    await h.flush();
     expect(h.$('.tab-btn[data-tab="log"]').textContent).toBe('Журнал');
     expect(h.$('.settings-section__title').textContent).toBe('Общее');
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));

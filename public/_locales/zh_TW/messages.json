@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "圖片轉換器 (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "使用 ImageMagick WebAssembly 在本機轉換、縮放、裁剪及壓縮圖片，不會上傳任何內容。"
+  },
+  "contextMenuConvert": {
+    "message": "使用 Image Converter 轉換"
+  },
+  "contextMenuOpenPanel": {
+    "message": "開啟 Image Converter 面板"
+  }
+}

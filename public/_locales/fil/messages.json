@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Converter ng Larawan (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "Mag-convert, mag-resize, mag-crop at mag-compress ng mga larawan nang lokal gamit ang ImageMagick WebAssembly. Walang ina-upload."
+  },
+  "contextMenuConvert": {
+    "message": "I-convert gamit ang Image Converter"
+  },
+  "contextMenuOpenPanel": {
+    "message": "Buksan ang panel ng Image Converter"
+  }
+}

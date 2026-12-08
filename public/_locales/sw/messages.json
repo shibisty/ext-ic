@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Kigeuzi cha Picha (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "Geuza, badilisha ukubwa, punguza na ubane picha kwenye kifaa chako kwa ImageMagick WebAssembly. Hakuna kinachopakiwa."
+  },
+  "contextMenuConvert": {
+    "message": "Geuza kwa Image Converter"
+  },
+  "contextMenuOpenPanel": {
+    "message": "Fungua kidirisha cha Image Converter"
+  }
+}

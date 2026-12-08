@@ -50,9 +50,9 @@ function renderHeader(item: QueueItem, ctx: ViewContext): HTMLElement {
     hasOverrides(item.overrides) && h('span', { className: 'custom-dot', title: t('customBadgeTitle'), role: 'img', ariaLabel: t('customBadgeTitle') }));
 
   const size = item.status === 'done'
-    ? h('span', null, `${formatBytes(item.sizeBytes)} → ${formatBytes(item.resultSize)} `,
+    ? h('span', { className: 'size-line' }, `${formatBytes(item.sizeBytes)} → ${formatBytes(item.resultSize)} `,
       h('span', { className: 'size-delta', title: t('sizeChangeTitle'), textContent: formatSizeDelta(item.sizeBytes, item.resultSize) }))
-    : h('span', { textContent: formatBytes(item.sizeBytes) });
+    : h('span', { className: 'size-line', textContent: formatBytes(item.sizeBytes) });
 
   const info = h('div', { className: 'queue-item__info' },
     nameRow,
@@ -64,7 +64,8 @@ function renderHeader(item: QueueItem, ctx: ViewContext): HTMLElement {
   const actions = h('div', { className: 'queue-item__actions' },
     item.status === 'done' && iconBtn('⬇', t('download'), () => ctx.download(item)),
     item.status === 'error' && iconBtn('↻', t('retry'), () => ctx.convertOne(item)),
-    iconBtn(item.expanded ? '▾' : '▸', t('perImageSettings'), () => ctx.toggleExpanded(item)),
+    // "Collapsed" points to where the text starts: ▸ in LTR, ◂ in RTL.
+    iconBtn(item.expanded ? '▾' : document.documentElement.dir === 'rtl' ? '◂' : '▸', t('perImageSettings'), () => ctx.toggleExpanded(item)),
     iconBtn('✕', t('remove'), () => ctx.remove(item)),
   );
 

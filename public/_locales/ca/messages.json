@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Convertidor d’imatges (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "Converteix, redimensiona, retalla i comprimeix imatges localment amb ImageMagick WebAssembly. No es puja res."
+  },
+  "contextMenuConvert": {
+    "message": "Converteix amb Image Converter"
+  },
+  "contextMenuOpenPanel": {
+    "message": "Obre el tauler d’Image Converter"
+  }
+}

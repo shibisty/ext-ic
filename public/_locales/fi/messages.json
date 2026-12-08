@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Kuvamuunnin (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "Muunna, skaalaa, rajaa ja pakkaa kuvia paikallisesti ImageMagick WebAssemblyn avulla. Mitään ei ladata palvelimelle."
+  },
+  "contextMenuConvert": {
+    "message": "Muunna Image Converterilla"
+  },
+  "contextMenuOpenPanel": {
+    "message": "Avaa Image Converter -paneeli"
+  }
+}

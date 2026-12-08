@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Конвертор на изображения (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "Конвертиране, преоразмеряване, изрязване и компресиране на изображения локално с ImageMagick WebAssembly. Без качване."
+  },
+  "contextMenuConvert": {
+    "message": "Конвертиране с Image Converter"
+  },
+  "contextMenuOpenPanel": {
+    "message": "Отваряне на панела на Image Converter"
+  }
+}

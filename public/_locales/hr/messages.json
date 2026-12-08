@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Pretvarač slika (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "Pretvarajte, mijenjajte veličinu, obrezujte i sažimajte slike lokalno pomoću ImageMagick WebAssembly. Ništa se ne prenosi."
+  },
+  "contextMenuConvert": {
+    "message": "Pretvori pomoću Image Converter"
+  },
+  "contextMenuOpenPanel": {
+    "message": "Otvori ploču Image Converter"
+  }
+}

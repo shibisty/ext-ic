@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "ಇಮೇಜ್ ಕನ್ವರ್ಟರ್ (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "ImageMagick WebAssembly ಮೂಲಕ ಚಿತ್ರಗಳನ್ನು ಸ್ಥಳೀಯವಾಗಿ ಪರಿವರ್ತಿಸಿ, ಮರುಗಾತ್ರಗೊಳಿಸಿ, ಕ್ರಾಪ್ ಮತ್ತು ಕಂಪ್ರೆಸ್ ಮಾಡಿ. ಏನೂ ಅಪ್‌ಲೋಡ್ ಆಗದು."
+  },
+  "contextMenuConvert": {
+    "message": "Image Converter ಮೂಲಕ ಪರಿವರ್ತಿಸಿ"
+  },
+  "contextMenuOpenPanel": {
+    "message": "Image Converter ಪ್ಯಾನೆಲ್ ತೆರೆಯಿರಿ"
+  }
+}

@@ -12,10 +12,10 @@ import { closeTopModal, confirmDialog } from './views/modal';
 import { openWelcome, type WelcomeHandle } from './views/welcome';
 import { Announcer } from './announcer';
 import { Tour } from './tour';
-import { applyAppearance } from './appearance';
+import { applyAppearance, rememberLanguage } from './appearance';
 import type { ViewContext } from './context';
 import type { QueueItem } from './types';
-import { applyStaticI18n, resolveLang, translator, type Lang, type Translator } from '../i18n';
+import { applyStaticI18n, ensureLang, isRtl, resolveLang, translator, type Lang, type Translator } from '../i18n';
 import type { SystemPrefs } from '../core/a11y';
 import { formatBytes } from '../core/log';
 import type { CropRect } from '../core/command';
@@ -110,10 +110,32 @@ export class App implements ViewContext {
 
   get systemPrefs(): SystemPrefs { return this.d.systemPrefs ?? {}; }
 
-  private resolveLanguage(): void {
+  private languageTask: Promise<void> = Promise.resolve();
+
+  /** Resolves 'auto', loads that dictionary (a separate chunk) and swaps the translator. */
+  private async resolveLanguage(): Promise<void> {
     const nav = this.d.navigatorLanguages ?? (typeof navigator !== 'undefined' ? navigator.languages ?? [navigator.language] : []);
-    this.lang = resolveLang(this.s.lang, nav);
-    this.t = translator(this.lang);
+    const lang = resolveLang(this.s.lang, nav);
+    await ensureLang(lang);
+    // A newer change may have finished first; only the latest choice wins.
+    if (resolveLang(this.s.lang, nav) !== lang) return;
+    this.lang = lang;
+    this.t = translator(lang);
+  }
+
+  /** Settles once the most recent language change has been applied (tests, tooling). */
+  whenLanguageReady(): Promise<void> {
+    return this.languageTask;
+  }
+
+  private changeLanguage(): void {
+    const prev = this.lang;
+    this.languageTask = this.resolveLanguage().then(() => {
+      if (prev === this.lang) return;
+      this.applyLanguage();
+      if (this.settingsOpen()) this.rerenderSettingsKeepingFocus();
+      this.welcome?.rerender();
+    });
   }
 
   /* ------------------------------------------------------------ lifecycle */
@@ -121,7 +143,7 @@ export class App implements ViewContext {
   async init(): Promise<void> {
     this.cacheEls();
     this.s = await this.d.settings.load();
-    this.resolveLanguage();
+    await this.resolveLanguage();
     this.announcer = new Announcer(this.doc);
     this.announcer.enabled = this.s.a11y.announce;
     if (this.d.view === 'tab') this.doc.body.classList.replace('is-popup', 'is-tab');
@@ -209,8 +231,11 @@ export class App implements ViewContext {
       // WAI-ARIA tabs: arrows / Home / End move between tabs.
       btn.addEventListener('keydown', (e) => {
         const i = tabs.indexOf(btn);
-        const to = e.key === 'ArrowRight' ? (i + 1) % tabs.length
-          : e.key === 'ArrowLeft' ? (i - 1 + tabs.length) % tabs.length
+        const rtl = this.doc.documentElement.dir === 'rtl';
+        const nextKey = rtl ? 'ArrowLeft' : 'ArrowRight';
+        const prevKey = rtl ? 'ArrowRight' : 'ArrowLeft';
+        const to = e.key === nextKey ? (i + 1) % tabs.length
+          : e.key === prevKey ? (i - 1 + tabs.length) % tabs.length
             : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : -1;
         if (to < 0) return;
         e.preventDefault();
@@ -333,16 +358,7 @@ export class App implements ViewContext {
       this.applyAppearance();
       this.announcer.enabled = this.s.a11y.announce;
     }
-    if (has('lang')) {
-      const prev = this.lang;
-      this.resolveLanguage();
-      if (prev !== this.lang) {
-        this.applyLanguage();
-        if (this.settingsOpen()) this.rerenderSettingsKeepingFocus();
-        this.welcome?.rerender();
-        return; // applyLanguage re-rendered everything else
-      }
-    }
+    if (has('lang')) this.changeLanguage();
     if (has('format')) {
       (this.el.formatSelect as HTMLSelectElement).value = this.s.format;
       if (this.settingsOpen()) renderSettingsPage(this.el.settingsBody!, this);
@@ -433,7 +449,7 @@ export class App implements ViewContext {
   }
 
   private applyLanguage(): void {
-    this.doc.documentElement.lang = this.lang;
+    rememberLanguage(this.doc, this.lang, isRtl(this.lang) ? 'rtl' : 'ltr');
     applyStaticI18n(this.doc, this.lang);
     this.el.pasteHint!.textContent = this.t('addFilesHint2');
     this.populateFormatSelect();

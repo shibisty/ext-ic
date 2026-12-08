@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Attēlu pārveidotājs (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "Konvertējiet, mainiet izmēru, apgrieziet un saspiediet attēlus lokāli ar ImageMagick WebAssembly. Nekas netiek augšupielādēts."
+  },
+  "contextMenuConvert": {
+    "message": "Konvertēt ar Image Converter"
+  },
+  "contextMenuOpenPanel": {
+    "message": "Atvērt Image Converter paneli"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Pildimuundur (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "Teisenda, muuda suurust, kärbi ja tihenda pilte kohapeal ImageMagick WebAssemblyga. Midagi ei laadita üles."
+  },
+  "contextMenuConvert": {
+    "message": "Teisenda Image Converteriga"
+  },
+  "contextMenuOpenPanel": {
+    "message": "Ava Image Converteri paneel"
+  }
+}

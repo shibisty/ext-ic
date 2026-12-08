@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "ઇમેજ કન્વર્ટર (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "ImageMagick WebAssembly વડે છબીઓને સ્થાનિક રીતે કન્વર્ટ, રીસાઇઝ, ક્રોપ અને કમ્પ્રેસ કરો. કંઈ પણ અપલોડ થતું નથી."
+  },
+  "contextMenuConvert": {
+    "message": "Image Converter વડે કન્વર્ટ કરો"
+  },
+  "contextMenuOpenPanel": {
+    "message": "Image Converter પૅનલ ખોલો"
+  }
+}

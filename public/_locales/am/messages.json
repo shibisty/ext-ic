@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "የምስል መቀየሪያ (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "ምስሎችን በImageMagick WebAssembly በአካባቢው ይቀይሩ፣ መጠናቸውን ይለውጡ፣ ይከርክሙ እና ይጨምቁ። ምንም ነገር አይሰቀልም።"
+  },
+  "contextMenuConvert": {
+    "message": "በImage Converter ቀይር"
+  },
+  "contextMenuOpenPanel": {
+    "message": "የImage Converter ፓነልን ክፈት"
+  }
+}
