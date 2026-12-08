@@ -1,6 +1,14 @@
 {
-  "extName": { "message": "Image Converter (ImageMagick)" },
-  "extDescription": { "message": "Convert images between formats locally using WebAssembly ImageMagick." },
-  "contextMenuConvert": { "message": "Convert with Image Converter" },
-  "contextMenuOpenPanel": { "message": "Open Image Converter panel" }
+  "extName": {
+    "message": "Image Converter (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "Convert, resize, crop and compress images locally with ImageMagick WebAssembly. Nothing is uploaded."
+  },
+  "contextMenuConvert": {
+    "message": "Convert with Image Converter"
+  },
+  "contextMenuOpenPanel": {
+    "message": "Open Image Converter panel"
+  }
 }

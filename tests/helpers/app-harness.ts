@@ -46,7 +46,7 @@ export class MemoryRepo implements QueueRepo {
 export class MemorySettings implements SettingsStore {
   saved: Partial<Settings>[] = [];
   private listeners: ((s: Settings, changed: (keyof Settings)[]) => void)[] = [];
-  constructor(public current: Settings = defaultSettings('en')) {}
+  constructor(public current: Settings = defaultSettings()) {}
   async load() { return structuredClone(this.current); }
   async save(p: Partial<Settings>) { this.saved.push(p); this.current = { ...this.current, ...structuredClone(p) }; }
   onExternalChange(cb: (s: Settings, changed: (keyof Settings)[]) => void) { this.listeners.push(cb); }
@@ -78,7 +78,7 @@ export async function mountApp(opts: { view?: ViewKind; settings?: Partial<Setti
 
   const engine = opts.engine ?? new FakeConverter();
   const repo = new MemoryRepo();
-  const settings = new MemorySettings({ ...defaultSettings('en'), ...opts.settings });
+  const settings = new MemorySettings({ ...defaultSettings(), ...opts.settings });
   const saves: Harness['saves'] = [];
   const channel = Object.assign(new EventTarget(), { postMessage: vi.fn() });
   let n = 0;
@@ -97,6 +97,9 @@ export async function mountApp(opts: { view?: ViewKind; settings?: Partial<Setti
     createObjectURL: () => `blob:test/${n++}`,
     revokeObjectURL: () => {},
     takePendingImage: async () => null,
+    navigatorLanguages: ['en-US'],
+    systemPrefs: {},
+    tourVisible: (el) => !el.closest('[hidden]') && (el as HTMLElement).style.display !== 'none' && !el.closest('[style*="display: none"]'),
     ...opts.deps,
   };
   const app = new App(deps);

@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Конвертер зображень (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "Конвертація, зміна розміру, обрізання та стиснення зображень у браузері на ImageMagick WebAssembly. Без завантаження на сервер."
+  },
+  "contextMenuConvert": {
+    "message": "Конвертувати в Image Converter"
+  },
+  "contextMenuOpenPanel": {
+    "message": "Відкрити панель Image Converter"
+  }
+}

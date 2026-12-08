@@ -9,9 +9,15 @@ import { renderSettingsPage } from './views/settings-page';
 import { renderPresetsList, openPresetEditor } from './views/presets';
 import { renderLogList } from './views/log';
 import { closeTopModal, confirmDialog } from './views/modal';
+import { openWelcome, type WelcomeHandle } from './views/welcome';
+import { Announcer } from './announcer';
+import { Tour } from './tour';
+import { applyAppearance } from './appearance';
 import type { ViewContext } from './context';
 import type { QueueItem } from './types';
-import { applyStaticI18n, translator, type Translator } from '../i18n';
+import { applyStaticI18n, resolveLang, translator, type Lang, type Translator } from '../i18n';
+import type { SystemPrefs } from '../core/a11y';
+import { formatBytes } from '../core/log';
 import type { CropRect } from '../core/command';
 import { fileExtension, isAcceptedInput, mimeFor, normalizeFormat } from '../core/formats';
 import { buildSaveFilename, replaceExt, uniqueNames } from '../core/filenames';
@@ -48,6 +54,12 @@ export interface AppDeps {
   takePendingImage?: typeof takePendingImage;
   createObjectURL?: (b: Blob) => string;
   revokeObjectURL?: (u: string) => void;
+  /** OS accessibility hints (defaults for "Reset"); matchMedia in the browser. */
+  systemPrefs?: SystemPrefs;
+  /** navigator.languages, for the "auto" language. */
+  navigatorLanguages?: readonly string[];
+  /** Tour target visibility; jsdom has no layout, tests pass their own. */
+  tourVisible?: (el: Element) => boolean;
 }
 
 type Tab = 'convert' | 'presets' | 'log';
@@ -61,6 +73,10 @@ const newItemId = () => `f_${Date.now().toString(36)}_${(idCounter++).toString(3
 export class App implements ViewContext {
   s!: Settings;
   t!: Translator;
+  lang: Lang = 'en';
+  announcer!: Announcer;
+  tour: Tour | null = null;
+  welcome: WelcomeHandle | null = null;
   queue: QueueItem[] = [];
   activeTab: Tab = 'convert';
   enginePhase: EnginePhase = 'loading';
@@ -92,22 +108,69 @@ export class App implements ViewContext {
   }
   private get doc(): Document { return this.d.doc; }
 
+  get systemPrefs(): SystemPrefs { return this.d.systemPrefs ?? {}; }
+
+  private resolveLanguage(): void {
+    const nav = this.d.navigatorLanguages ?? (typeof navigator !== 'undefined' ? navigator.languages ?? [navigator.language] : []);
+    this.lang = resolveLang(this.s.lang, nav);
+    this.t = translator(this.lang);
+  }
+
   /* ------------------------------------------------------------ lifecycle */
 
   async init(): Promise<void> {
     this.cacheEls();
     this.s = await this.d.settings.load();
-    this.t = translator(this.s.lang);
+    this.resolveLanguage();
+    this.announcer = new Announcer(this.doc);
+    this.announcer.enabled = this.s.a11y.announce;
     if (this.d.view === 'tab') this.doc.body.classList.replace('is-popup', 'is-tab');
     if (this.d.view !== 'popup') this.el.btnSidepanel?.remove();
     if (this.d.view === 'tab') this.el.btnTab?.remove();
-    this.applyTheme();
+    this.applyAppearance();
+    this.setupTabsAria();
     this.bindEvents();
     await this.reloadQueue();
     this.applyLanguage();
     void this.startEngine();
     this.watchExternal();
+    if (!this.s.onboarding.welcomed) this.showWelcome();
     await this.pickUpPendingImage();
+  }
+
+  /* ----------------------------------------------------------- onboarding */
+
+  /** First-run dialog (language, theme, accessibility), then optionally the tour. */
+  showWelcome(): void {
+    if (this.welcome) return;
+    let tourChosen = false;
+    this.welcome = openWelcome(this, {
+      onTour: () => { tourChosen = true; this.startTour(); },
+      onClose: () => {
+        this.welcome = null;
+        // onTour runs right after onClose when the tour was picked; until the
+        // tour ends its state stays "pending" so a closed popup offers it again.
+        queueMicrotask(() => {
+          this.updateSettings({ onboarding: { welcomed: true, tour: tourChosen ? 'pending' : 'done' } });
+        });
+      },
+    });
+  }
+
+  startTour(): void {
+    if (this.tour?.active) return;
+    while (closeTopModal()) { /* close any dialog first */ }
+    this.closeSettings();
+    this.switchTab('convert');
+    this.tour = new Tour(this.doc, {
+      t: this.t,
+      isVisible: this.d.tourVisible,
+      onEnd: () => {
+        this.tour = null;
+        if (this.s.onboarding.tour !== 'done') this.updateSettings({ onboarding: { ...this.s.onboarding, welcomed: true, tour: 'done' } });
+      },
+    });
+    this.tour.start();
   }
 
   private cacheEls(): void {
@@ -117,7 +180,7 @@ export class App implements ViewContext {
       panelPresets: 'panel-presets', panelLog: 'panel-log', btnAddFiles: 'btn-add-files', fileInput: 'file-input',
       pasteHint: 'paste-hint', dragOverlay: 'drag-overlay', formatSelect: 'format-select', profileSelect: 'profile-select',
       btnConvertAll: 'btn-convert-all', btnClearAll: 'btn-clear-all', queueList: 'queue-list', btnNewPreset: 'btn-new-preset',
-      presetsList: 'presets-list', logList: 'log-list', btnClearLog: 'btn-clear-log', engineDot: 'engine-dot', engineStatus: 'engine-status',
+      presetsList: 'presets-list', logList: 'log-list', btnClearLog: 'btn-clear-log', engineDot: 'engine-dot', engineStatus: 'engine-status', btnTour: 'btn-tour',
     } as const;
     const optional = new Set(['btnSidepanel', 'btnTab']);
     for (const [k, id] of Object.entries(ids)) {
@@ -135,12 +198,25 @@ export class App implements ViewContext {
     const win = this.doc.defaultView!;
     el.btnSettings!.addEventListener('click', () => this.openSettings());
     el.btnSettingsBack!.addEventListener('click', () => this.closeSettings());
+    el.btnTour!.addEventListener('click', () => this.startTour());
     this.doc.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
       if (!closeTopModal()) this.closeSettings();
     });
-    for (const btn of Array.from(el.tabbar!.children) as HTMLElement[]) {
+    const tabs = Array.from(el.tabbar!.children) as HTMLElement[];
+    for (const btn of tabs) {
       btn.addEventListener('click', () => this.switchTab(btn.dataset.tab as Tab));
+      // WAI-ARIA tabs: arrows / Home / End move between tabs.
+      btn.addEventListener('keydown', (e) => {
+        const i = tabs.indexOf(btn);
+        const to = e.key === 'ArrowRight' ? (i + 1) % tabs.length
+          : e.key === 'ArrowLeft' ? (i - 1 + tabs.length) % tabs.length
+            : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : -1;
+        if (to < 0) return;
+        e.preventDefault();
+        this.switchTab(tabs[to]!.dataset.tab as Tab);
+        tabs[to]!.focus();
+      });
     }
 
     const input = el.fileInput as HTMLInputElement;
@@ -200,6 +276,9 @@ export class App implements ViewContext {
       if (this.d.view === 'popup') win.close();
     });
     el.engineStatus!.addEventListener('click', () => { if (this.enginePhase === 'error') void this.startEngine(); });
+    el.engineStatus!.addEventListener('keydown', (e) => {
+      if (this.enginePhase === 'error' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); void this.startEngine(); }
+    });
 
     this.watchForClose();
   }
@@ -250,13 +329,20 @@ export class App implements ViewContext {
 
   private afterSettingsChange(changed: (keyof Settings)[], before: Settings): void {
     const has = (k: keyof Settings) => changed.includes(k) && before[k] !== this.s[k];
-    if (has('lang')) {
-      this.t = translator(this.s.lang);
-      this.applyLanguage();
-      if (this.settingsOpen()) renderSettingsPage(this.el.settingsBody!, this);
-      return; // applyLanguage re-rendered everything else
+    if (has('a11y') || has('theme')) {
+      this.applyAppearance();
+      this.announcer.enabled = this.s.a11y.announce;
     }
-    if (has('theme')) this.applyTheme();
+    if (has('lang')) {
+      const prev = this.lang;
+      this.resolveLanguage();
+      if (prev !== this.lang) {
+        this.applyLanguage();
+        if (this.settingsOpen()) this.rerenderSettingsKeepingFocus();
+        this.welcome?.rerender();
+        return; // applyLanguage re-rendered everything else
+      }
+    }
     if (has('format')) {
       (this.el.formatSelect as HTMLSelectElement).value = this.s.format;
       if (this.settingsOpen()) renderSettingsPage(this.el.settingsBody!, this);
@@ -269,12 +355,32 @@ export class App implements ViewContext {
 
   private settingsOpen(): boolean { return this.el.settingsPage!.classList.contains('is-open'); }
 
+  /** The rest of the window while the settings page covers it. */
+  private get behindSettings(): HTMLElement[] {
+    return Array.from(this.doc.querySelectorAll<HTMLElement>('.app-header, .app-body, .app-footer'));
+  }
+
   private openSettings(): void {
     renderSettingsPage(this.el.settingsBody!, this);
     this.el.settingsPage!.classList.add('is-open');
+    this.el.settingsPage!.removeAttribute('aria-hidden');
+    for (const el of this.behindSettings) el.inert = true;
+    this.el.btnSettingsBack!.focus();
   }
 
-  private closeSettings(): void { this.el.settingsPage!.classList.remove('is-open'); }
+  private closeSettings(): void {
+    if (!this.settingsOpen()) return;
+    this.el.settingsPage!.classList.remove('is-open');
+    this.el.settingsPage!.setAttribute('aria-hidden', 'true');
+    for (const el of this.behindSettings) el.inert = false;
+    this.el.btnSettings!.focus();
+  }
+
+  private rerenderSettingsKeepingFocus(): void {
+    const name = (this.doc.activeElement as HTMLInputElement | null)?.name;
+    renderSettingsPage(this.el.settingsBody!, this);
+    if (name) this.el.settingsBody!.querySelector<HTMLElement>(`[name="${name}"]`)?.focus();
+  }
 
   /** Loading a profile drives the defaults (format, quality, resize, optim). */
   applyProfile(presetId: string): void {
@@ -292,20 +398,43 @@ export class App implements ViewContext {
 
   /* ------------------------------------------------------------ rendering */
 
-  private applyTheme(): void {
-    const win = this.doc.defaultView!;
-    const mq = win.matchMedia?.('(prefers-color-scheme: dark)');
-    const resolved = this.s.theme === 'system' ? (mq?.matches ? 'dark' : 'light') : this.s.theme;
-    this.doc.documentElement.setAttribute('data-theme', resolved);
-    if (mq && !(mq as { _icBound?: boolean })._icBound) {
-      (mq as { _icBound?: boolean })._icBound = true;
-      mq.addEventListener?.('change', () => { if (this.s.theme === 'system') this.applyTheme(); });
+  private themeWatch = false;
+
+  private applyAppearance(): void {
+    applyAppearance(this.doc, { theme: this.s.theme, a11y: this.s.a11y });
+    const mq = this.doc.defaultView?.matchMedia?.('(prefers-color-scheme: dark)');
+    if (mq && !this.themeWatch) {
+      this.themeWatch = true;
+      mq.addEventListener?.('change', () => { if (this.s.theme === 'system') this.applyAppearance(); });
+    }
+  }
+
+  private setupTabsAria(): void {
+    const bar = this.el.tabbar!;
+    bar.setAttribute('role', 'tablist');
+    for (const btn of Array.from(bar.children) as HTMLElement[]) {
+      const tab = btn.dataset.tab!;
+      const panel = this.doc.getElementById(`panel-${tab}`)!;
+      btn.id = `tab-${tab}`;
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-controls', panel.id);
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', btn.id);
+    }
+    this.syncTabsAria();
+  }
+
+  private syncTabsAria(): void {
+    for (const btn of Array.from(this.el.tabbar!.children) as HTMLElement[]) {
+      const on = btn.dataset.tab === this.activeTab;
+      btn.setAttribute('aria-selected', String(on));
+      btn.tabIndex = on ? 0 : -1;
     }
   }
 
   private applyLanguage(): void {
-    this.doc.documentElement.lang = this.s.lang;
-    applyStaticI18n(this.doc, this.s.lang);
+    this.doc.documentElement.lang = this.lang;
+    applyStaticI18n(this.doc, this.lang);
     this.el.pasteHint!.textContent = this.t('addFilesHint2');
     this.populateFormatSelect();
     this.populateProfileSelect();
@@ -333,6 +462,7 @@ export class App implements ViewContext {
     this.el.panelConvert!.style.display = tab === 'convert' ? '' : 'none';
     this.el.panelPresets!.style.display = tab === 'presets' ? '' : 'none';
     this.el.panelLog!.style.display = tab === 'log' ? '' : 'none';
+    this.syncTabsAria();
     if (tab === 'presets') renderPresetsList(this.el.presetsList!, this);
     if (tab === 'log') renderLogList(this.el.logList!, this);
   }
@@ -343,8 +473,9 @@ export class App implements ViewContext {
     const pending = this.queue.filter((i) => i.status === 'queued').length;
     btn.disabled = this.processing || pending === 0;
     btn.textContent = this.processing
-      ? `${this.t('statusConverting')} ${this.queue.filter((i) => i.status === 'done' || i.status === 'error').length}/${this.queue.length}`
-      : this.t('convertAll') + (pending > 1 ? ` (${pending})` : '');
+      ? this.t('convertingProgress', { done: this.queue.filter((i) => i.status === 'done' || i.status === 'error').length, total: this.queue.length })
+      : pending > 1 ? this.t('convertAllCount', { n: pending }) : this.t('convertAll');
+    this.el.queueList!.setAttribute('aria-busy', String(this.processing));
     this.renderNotice();
   }
 
@@ -440,6 +571,7 @@ export class App implements ViewContext {
     });
     this.renderQueue();
     added.forEach((i) => this.persist(i));
+    if (added.length) this.announcer?.say(this.t('announceAdded', { n: added.length }));
     return added;
   }
 
@@ -502,6 +634,9 @@ export class App implements ViewContext {
       : phase === 'error' ? `${this.t('engineError')} — ${this.t('clickToRetry')}` : this.t('engineLoading');
     status!.title = phase === 'error' ? this.engineError : '';
     status!.classList.toggle('is-clickable', phase === 'error');
+    // Keyboard-reachable only when there is something to do.
+    if (phase === 'error') status!.tabIndex = 0;
+    else status!.removeAttribute('tabindex');
   }
 
   convertOne(item: QueueItem): void { void this.convertItem(item, false); }
@@ -534,6 +669,11 @@ export class App implements ViewContext {
     }
     this.renderQueue();
     const ok = item.status === 'done';
+    if (!batch || !ok) {
+      this.announcer.say(ok
+        ? this.t('announceDone', { name: item.resultName, size: formatBytes(item.resultSize) })
+        : this.t('announceError', { name: item.name, error: item.error }));
+    }
     if (!batch && ok) await this.saveItem(item);
     return ok;
   }
@@ -541,7 +681,7 @@ export class App implements ViewContext {
   private describeError(err: unknown): string {
     if (err instanceof EngineError) {
       if (err.code === 'timeout') return this.t('engineTimeout');
-      if (err.code === 'unsupported') return this.t('formatUnsupported', (err.detail ?? '').toUpperCase());
+      if (err.code === 'unsupported') return this.t('formatUnsupported', { fmt: (err.detail ?? '').toUpperCase() });
       if (err.code === 'webp-lossless') return this.t('webpLosslessUnsupported');
     }
     return (err as Error)?.message || this.t('errorGeneric');
@@ -551,11 +691,14 @@ export class App implements ViewContext {
     if (this.processing) return;
     this.processing = true;
     const converted: QueueItem[] = [];
+    let failed = 0;
     try {
       for (const item of this.queue.slice()) {
         if (item.status !== 'queued' || !this.queue.includes(item)) continue;
         if (await this.convertItem(item, true)) converted.push(item);
+        else failed++;
       }
+      if (converted.length + failed > 0) this.announcer.say(this.t('announceBatch', { ok: converted.length, failed }));
       if (converted.length) {
         if (this.s.autoZip && converted.length > 1) await this.saveZip(converted);
         else for (const item of converted) await this.saveItem(item);
@@ -586,7 +729,8 @@ export class App implements ViewContext {
     const stamp = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}`;
     const savedAs = buildSaveFilename(this.s.saveFolder, `converted-images-${stamp}.zip`);
     const downloadId = await this.d.downloads.save(zip, savedAs, this.s.askSaveLocation);
-    this.log({ name: `${items.length} ${this.t('savedAsZip')}`, savedAs, sizeBytes: zip.size, downloadId, isZip: true, count: items.length, timestamp: Date.now() });
+    this.announcer.say(this.t('announceSaved', { name: savedAs.split('/').pop()! }));
+    this.log({ name: savedAs.split('/').pop()!, savedAs, sizeBytes: zip.size, downloadId, isZip: true, count: items.length, timestamp: Date.now() });
   }
 
   private log(entry: Parameters<typeof addLogEntry>[1]): void {
@@ -637,7 +781,7 @@ export class App implements ViewContext {
     } catch (err) {
       if (err instanceof NeedsPermissionError) {
         this.notice = {
-          text: this.t('contextNeedsAccess', err.host),
+          text: this.t('contextNeedsAccess', { host: err.host }),
           action: {
             label: this.t('allowAccess'),
             run: () => {

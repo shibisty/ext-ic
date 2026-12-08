@@ -19,7 +19,7 @@ describe('presets', () => {
     expect(upsertPreset(list, preset({ id: 'p2' }))).toHaveLength(2);
   });
   it('summary is localized', () => {
-    expect(summarizePreset(preset({ resizeMode: 'exact', resizeW: '800' }), (k) => t('ru', k))).toBe('качество 90% · 800×? · С потерями (меньше цветов)');
+    expect(summarizePreset(preset({ resizeMode: 'exact', resizeW: '800' }), (k) => t('ru', k))).toBe('качество 90% · ↔ 800 · С потерями (меньше цветов)');
     expect(summarizePreset(preset({ format: 'gif', optim: null }), (k) => t('en', k))).toBe('quality 90%');
   });
 });
@@ -38,16 +38,17 @@ describe('log', () => {
     expect(formatBytes(3 * 1024 * 1024)).toBe('3.00 MB');
     expect(formatSizeDelta(1000, 250)).toBe('−75%');
     expect(formatSizeDelta(1000, 1120)).toBe('+12%');
-    expect(formatTimeAgo(0, 'ru', 5 * 60_000)).toBe('5 мин назад');
-    expect(formatTimeAgo(0, 'en', 30_000)).toBe('just now');
-    expect(formatTimeAgo(0, 'en', 3 * 86_400_000)).toBe('3 d ago');
+    expect(formatTimeAgo(0, 'ru', 5 * 60_000)).toBe(new Intl.RelativeTimeFormat('ru', { numeric: 'auto', style: 'short' }).format(-5, 'minute'));
+    expect(formatTimeAgo(0, 'en', 30_000)).toBe('now');
+    expect(formatTimeAgo(0, 'en', 3 * 86_400_000)).toBe('3 days ago');
+    expect(formatTimeAgo(0, 'de', 2 * 3_600_000)).toBe('vor 2 Std.');
   });
 });
 
 describe('i18n', () => {
   it('falls back to English for missing keys and supports functions', () => {
     expect(t('ru', 'tabLog')).toBe('Журнал');
-    expect(t('ru', 'filesCount', 3)).toBe('Файлов: 3');
-    expect(t('en', 'no-such-key')).toBe('no-such-key');
+    expect(t('ru', 'announceAdded', { n: 3 })).toBe('Добавлено изображений: 3');
+    expect(t('en', 'no-such-key' as never)).toBe('no-such-key');
   });
 });

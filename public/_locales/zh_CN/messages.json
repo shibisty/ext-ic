@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "图片转换器 (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "使用 ImageMagick WebAssembly 在本地转换、缩放、裁剪和压缩图片。不会上传任何内容。"
+  },
+  "contextMenuConvert": {
+    "message": "用 Image Converter 转换"
+  },
+  "contextMenuOpenPanel": {
+    "message": "打开 Image Converter 面板"
+  }
+}

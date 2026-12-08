@@ -1,13 +1,17 @@
 import type { Settings, ItemOverrides } from '../core/settings';
 import type { CropRect } from '../core/command';
 import type { Preset } from '../core/presets';
-import type { Translator } from '../i18n';
+import type { Lang, Translator } from '../i18n';
+import type { SystemPrefs } from '../core/a11y';
 import type { QueueItem } from './types';
 
 /** What views may read and call. Implemented by App (ui/app.ts). */
 export interface ViewContext {
   readonly s: Settings;
   readonly t: Translator;
+  /** The resolved UI language ('auto' already mapped to a real one). */
+  readonly lang: Lang;
+  readonly systemPrefs: SystemPrefs;
   readonly canShowDownloads: boolean;
   /** Output formats the engine can produce; null until the engine is ready. */
   readonly availableFormats: readonly string[] | null;
@@ -25,4 +29,5 @@ export interface ViewContext {
   editPreset(preset: Preset | null): void;
   deletePreset(preset: Preset): void;
   showDownload(id: number): void;
+  startTour(): void;
 }

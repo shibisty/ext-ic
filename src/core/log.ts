@@ -31,14 +31,15 @@ export function formatSizeDelta(before: number, after: number): string {
   return pct < 0 ? `−${Math.abs(pct)}%` : `+${pct}%`;
 }
 
-export function formatTimeAgo(ts: number, lang: 'en' | 'ru', now = Date.now()): string {
+/** "5 minutes ago" in any UI language (Intl.RelativeTimeFormat). */
+export function formatTimeAgo(ts: number, lang: string, now = Date.now()): string {
   const sec = Math.max(0, Math.round((now - ts) / 1000));
-  const ru = lang === 'ru';
-  if (sec < 60) return ru ? 'только что' : 'just now';
+  let rtf: Intl.RelativeTimeFormat;
+  try { rtf = new Intl.RelativeTimeFormat(lang, { numeric: 'auto', style: 'short' }); } catch { rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto', style: 'short' }); }
+  if (sec < 45) return rtf.format(0, 'second');
   const min = Math.round(sec / 60);
-  if (min < 60) return ru ? `${min} мин назад` : `${min} min ago`;
+  if (min < 60) return rtf.format(-min, 'minute');
   const hr = Math.round(min / 60);
-  if (hr < 24) return ru ? `${hr} ч назад` : `${hr} h ago`;
-  const d = Math.round(hr / 24);
-  return ru ? `${d} дн назад` : `${d} d ago`;
+  if (hr < 24) return rtf.format(-hr, 'hour');
+  return rtf.format(-Math.round(hr / 24), 'day');
 }

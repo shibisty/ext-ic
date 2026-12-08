@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Görsel Dönüştürücü (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "Görselleri ImageMagick WebAssembly ile yerel olarak dönüştürün, boyutlandırın, kırpın ve sıkıştırın. Hiçbir şey yüklenmez."
+  },
+  "contextMenuConvert": {
+    "message": "Image Converter ile dönüştür"
+  },
+  "contextMenuOpenPanel": {
+    "message": "Image Converter panelini aç"
+  }
+}

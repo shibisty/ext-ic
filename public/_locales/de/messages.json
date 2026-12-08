@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Bildkonverter (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "Bilder lokal mit ImageMagick WebAssembly konvertieren, skalieren, zuschneiden und komprimieren. Nichts wird hochgeladen."
+  },
+  "contextMenuConvert": {
+    "message": "Mit Image Converter konvertieren"
+  },
+  "contextMenuOpenPanel": {
+    "message": "Image-Converter-Seitenleiste öffnen"
+  }
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  changedSettingKeys, defaultOverrides, defaultSettings, detectLang, hasOverrides, parseStoredSettings,
+  changedSettingKeys, defaultOverrides, defaultSettings, hasOverrides, parseStoredSettings,
   resolveItemSettings, toStorageRecord,
 } from '../../src/core/settings';
 
@@ -27,8 +27,8 @@ describe('parseStoredSettings', () => {
   });
 
   it('survives garbage and falls back to defaults', () => {
-    const s = parseStoredSettings({ ic_lang: 'de', ic_format: 'nope', ic_quality: 500, ic_optim: '{bad json', ic_presets: '"x"', ic_log: 42, ic_resize: { mode: 'weird' } }, 'en-US');
-    expect(s).toEqual(defaultSettings('en-US'));
+    const s = parseStoredSettings({ ic_lang: 'xx', ic_format: 'nope', ic_quality: 500, ic_optim: '{bad json', ic_presets: '"x"', ic_log: 42, ic_resize: { mode: 'weird' }, ic_a11y: 'no', ic_onboarding: 7 });
+    expect(s).toEqual(defaultSettings());
   });
 
   it('only restores an active profile that still exists', () => {
@@ -38,16 +38,30 @@ describe('parseStoredSettings', () => {
   });
 
   it('round-trips through toStorageRecord', () => {
-    const s = { ...defaultSettings('ru'), format: 'webp', resize: { mode: 'percent' as const, w: '50', h: '' } };
-    expect(parseStoredSettings(toStorageRecord(s), 'ru')).toEqual(s);
+    const s = {
+      ...defaultSettings(), lang: 'uk' as const, format: 'webp', resize: { mode: 'percent' as const, w: '50', h: '' },
+      a11y: { textSize: 1.3 as const, contrast: true, reduceMotion: true, focusRing: true, largeTargets: false, announce: false },
+      onboarding: { welcomed: true, tour: 'pending' as const },
+    };
+    expect(parseStoredSettings(toStorageRecord(s))).toEqual(s);
   });
 });
 
-describe('detectLang', () => {
-  it('maps ru* to ru, everything else to en', () => {
-    expect(detectLang('ru-RU')).toBe('ru');
-    expect(detectLang('uk-UA')).toBe('en');
-    expect(detectLang(undefined)).toBe('en');
+describe('language and first run', () => {
+  it('defaults to "auto"; v1.0 "en"/"ru" and every shipped language are kept', () => {
+    expect(parseStoredSettings({}).lang).toBe('auto');
+    expect(parseStoredSettings({ ic_lang: 'ru' }).lang).toBe('ru');
+    expect(parseStoredSettings({ ic_lang: 'pt-BR' }).lang).toBe('pt-BR');
+  });
+  it('an existing user (no onboarding key) is not greeted again', () => {
+    expect(parseStoredSettings({ ic_format: 'jpg' }).onboarding).toEqual({ welcomed: true, tour: 'done' });
+    expect(parseStoredSettings({ ic_onboarding: { welcomed: false, tour: 'pending' } }).onboarding).toEqual({ welcomed: false, tour: 'pending' });
+  });
+  it('accessibility defaults follow the OS once', () => {
+    expect(defaultSettings({ reducedMotion: true, moreContrast: true }).a11y).toMatchObject({ reduceMotion: true, contrast: true });
+    expect(parseStoredSettings({}, { reducedMotion: true }).a11y.reduceMotion).toBe(true);
+    // a stored choice wins over the OS
+    expect(parseStoredSettings({ ic_a11y: { reduceMotion: false } }, { reducedMotion: true }).a11y.reduceMotion).toBe(false);
   });
 });
 

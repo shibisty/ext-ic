@@ -3,8 +3,9 @@ import { mergeOptim, optimFormatKey, type OptimByFormat, type OptimValues } from
 import type { CropRect, ResizeSpec } from './command';
 import type { Preset } from './presets';
 import type { LogEntry } from './log';
+import { defaultA11y, parseA11y, parseOnboarding, ONBOARDED, type A11yPrefs, type Onboarding, type SystemPrefs } from './a11y';
+import { isLangPref, type LangPref } from '../i18n/languages';
 
-export type Lang = 'en' | 'ru';
 export type Theme = 'system' | 'light' | 'dark';
 export type ResizeMode = 'none' | 'percent' | 'exact';
 
@@ -12,7 +13,8 @@ export type ResizeMode = 'none' | 'percent' | 'exact';
 export interface ResizeInput { mode: ResizeMode; w: string; h: string }
 
 export interface Settings {
-  lang: Lang;
+  /** 'auto' follows the browser's UI language. */
+  lang: LangPref;
   theme: Theme;
   format: string;
   quality: number;
@@ -24,6 +26,8 @@ export interface Settings {
   askSaveLocation: boolean;
   autoZip: boolean;
   log: LogEntry[];
+  a11y: A11yPrefs;
+  onboarding: Onboarding;
 }
 
 /** Per-image overrides; '' / 'inherit' / null mean "use the defaults". */
@@ -45,13 +49,9 @@ export interface ResolvedSettings {
   optim: OptimValues | null;
 }
 
-export function detectLang(navigatorLanguage: string | undefined): Lang {
-  return (navigatorLanguage || 'en').toLowerCase().startsWith('ru') ? 'ru' : 'en';
-}
-
-export function defaultSettings(navigatorLanguage?: string): Settings {
+export function defaultSettings(sys: SystemPrefs = {}): Settings {
   return {
-    lang: detectLang(navigatorLanguage),
+    lang: 'auto',
     theme: 'system',
     format: 'png',
     quality: 90,
@@ -63,6 +63,8 @@ export function defaultSettings(navigatorLanguage?: string): Settings {
     askSaveLocation: false,
     autoZip: false,
     log: [],
+    a11y: defaultA11y(sys),
+    onboarding: { ...ONBOARDED },
   };
 }
 
@@ -110,9 +112,9 @@ const RESIZE_MODES: ResizeMode[] = ['none', 'percent', 'exact'];
  * Reads the chrome.storage.local record (keys `ic_*`, compatible with v1.0)
  * into a fully-populated Settings object. Never throws.
  */
-export function parseStoredSettings(raw: Record<string, unknown>, navigatorLanguage?: string): Settings {
-  const s = defaultSettings(navigatorLanguage);
-  if (raw.ic_lang === 'en' || raw.ic_lang === 'ru') s.lang = raw.ic_lang;
+export function parseStoredSettings(raw: Record<string, unknown>, sys: SystemPrefs = {}): Settings {
+  const s = defaultSettings(sys);
+  if (isLangPref(raw.ic_lang)) s.lang = raw.ic_lang;
   if (raw.ic_theme === 'system' || raw.ic_theme === 'light' || raw.ic_theme === 'dark') s.theme = raw.ic_theme;
   if (typeof raw.ic_format === 'string' && isOutputFormat(normalizeFormat(raw.ic_format))) s.format = normalizeFormat(raw.ic_format);
   const q = Number(raw.ic_quality);
@@ -130,12 +132,14 @@ export function parseStoredSettings(raw: Record<string, unknown>, navigatorLangu
   s.autoZip = asBool(raw.ic_autozip, s.autoZip);
   const log = parseJson<unknown>(raw.ic_log, []);
   s.log = Array.isArray(log) ? (log as LogEntry[]) : [];
+  s.a11y = parseA11y(raw.ic_a11y, s.a11y);
+  s.onboarding = parseOnboarding(raw.ic_onboarding);
   return s;
 }
 
 export const STORAGE_KEYS = [
   'ic_lang', 'ic_theme', 'ic_format', 'ic_quality', 'ic_resize', 'ic_optim', 'ic_presets',
-  'ic_profile', 'ic_saveFolder', 'ic_askSaveLocation', 'ic_autozip', 'ic_log',
+  'ic_profile', 'ic_saveFolder', 'ic_askSaveLocation', 'ic_autozip', 'ic_log', 'ic_a11y', 'ic_onboarding',
 ] as const;
 
 type SettingKey = keyof Settings;
@@ -152,6 +156,8 @@ const KEY_MAP: Record<SettingKey, (typeof STORAGE_KEYS)[number]> = {
   askSaveLocation: 'ic_askSaveLocation',
   autoZip: 'ic_autozip',
   log: 'ic_log',
+  a11y: 'ic_a11y',
+  onboarding: 'ic_onboarding',
 };
 
 /** JSON-string keys stay strings for backward compatibility with v1.0. */

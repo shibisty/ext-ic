@@ -9,11 +9,12 @@
 <body class="is-popup">
   <div class="app">
     <header class="app-header">
-      <div class="app-header__mark"></div>
-      <div class="app-header__title" data-i18n="appTitle">Image Converter</div>
-      <button class="icon-btn" id="btn-open-tab" data-i18n-title="openInTab" title="Open in a tab">⤢</button>
-      <button class="icon-btn" id="btn-sidepanel" data-i18n-title="openSidePanel" title="Open side panel">⇥</button>
-      <button class="icon-btn" id="btn-settings" data-i18n-title="settings" title="Settings">⚙</button>
+      <div class="app-header__mark" aria-hidden="true"></div>
+      <h1 class="app-header__title" data-i18n="appTitle">Image Converter</h1>
+      <button class="icon-btn" id="btn-open-tab" type="button" data-i18n-title="openInTab" title="Open in a tab">⤢</button>
+      <button class="icon-btn" id="btn-sidepanel" type="button" data-i18n-title="openSidePanel" title="Open side panel">⇥</button>
+      <button class="icon-btn" id="btn-tour" type="button" data-i18n-title="tourButton" title="Tour of the screen">?</button>
+      <button class="icon-btn" id="btn-settings" type="button" data-i18n-title="settings" title="Settings">⚙</button>
     </header>
 
     <div class="app-body">
@@ -28,7 +29,7 @@
           <span aria-hidden="true">📁</span> <span data-i18n="addFiles">Add files</span>
         </button>
         <div class="add-files-hint" id="paste-hint">Drag & drop anywhere, or paste (Ctrl+V)</div>
-        <input type="file" id="file-input" multiple accept="image/*,.dds" class="visually-hidden" />
+        <input type="file" id="file-input" multiple accept="image/*,.dds,.tga,.psd,.heic,.heif" class="visually-hidden" tabindex="-1" aria-hidden="true" />
 
         <div class="quick-bar">
           <div class="field">
@@ -42,17 +43,17 @@
         </div>
 
         <div class="queue-toolbar">
-          <button class="btn btn-primary" id="btn-convert-all" data-i18n="convertAll">Convert all</button>
-          <button class="icon-btn icon-btn--danger" id="btn-clear-all" data-i18n-title="clearAll" title="Clear all">🗑</button>
+          <button class="btn btn-primary" id="btn-convert-all" type="button" data-i18n="convertAll">Convert all</button>
+          <button class="icon-btn icon-btn--danger" id="btn-clear-all" type="button" data-i18n-title="clearAll" title="Clear all">🗑</button>
         </div>
 
-        <div class="queue" id="queue-list">
+        <div class="queue" id="queue-list" aria-live="off">
           <div class="queue-empty" id="queue-empty" data-i18n="emptyQueue">No images yet.</div>
         </div>
       </div>
 
       <div class="tab-panel" id="panel-presets" style="display:none">
-        <button class="btn btn-primary" id="btn-new-preset" style="width:100%" data-i18n="newPreset">+ New preset</button>
+        <button class="btn btn-primary" id="btn-new-preset" type="button" style="width:100%" data-i18n="newPreset">+ New preset</button>
         <div class="presets-list" id="presets-list">
           <div class="queue-empty" id="presets-empty" data-i18n="noPresets">No presets yet.</div>
         </div>
@@ -61,7 +62,7 @@
       <div class="tab-panel" id="panel-log" style="display:none">
         <div class="log-toolbar">
           <div class="log-toolbar__title" data-i18n="recentConversions">Recently converted</div>
-          <button class="btn btn-ghost" id="btn-clear-log" data-i18n="clearLog">Clear log</button>
+          <button class="btn btn-ghost" id="btn-clear-log" type="button" data-i18n="clearLog">Clear log</button>
         </div>
         <div class="presets-list" id="log-list">
           <div class="queue-empty" id="log-empty" data-i18n="noLogEntries">Nothing converted yet.</div>
@@ -70,20 +71,20 @@
     </div>
 
     <footer class="app-footer">
-      <span class="dot loading" id="engine-dot"></span>
-      <span id="engine-status" data-i18n="engineLoading">Loading engine…</span>
+      <span class="dot loading" id="engine-dot" aria-hidden="true"></span>
+      <span id="engine-status" role="status" data-i18n="engineLoading">Loading engine…</span>
     </footer>
 
-    <div class="settings-page" id="settings-page">
+    <div class="settings-page" id="settings-page" role="dialog" aria-modal="true" aria-labelledby="settings-title" aria-hidden="true">
       <div class="settings-page__header">
-        <button class="icon-btn" id="btn-settings-back" title="Back">←</button>
-        <div class="settings-page__title" data-i18n="settings">Settings</div>
+        <button class="icon-btn" id="btn-settings-back" type="button" data-i18n-title="back" title="Back">←</button>
+        <h2 class="settings-page__title" id="settings-title" data-i18n="settings">Settings</h2>
       </div>
       <div class="settings-page__body" id="settings-page-body"></div>
     </div>
   </div>
 
-  <div class="drag-overlay" id="drag-overlay">
+  <div class="drag-overlay" id="drag-overlay" aria-hidden="true">
     <div class="drag-overlay__box">
       <div class="drag-overlay__icon">📥</div>
       <div data-i18n="dropHint">Drop to add images</div>

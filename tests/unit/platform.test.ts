@@ -211,8 +211,8 @@ describe('pending image (context menu)', () => {
 describe('settings store', () => {
   it('saves and notifies other views', async () => {
     installFakeExt();
-    const a = createSettingsStore('en');
-    const b = createSettingsStore('en');
+    const a = createSettingsStore({});
+    const b = createSettingsStore({});
     const seen: string[][] = [];
     b.onExternalChange((_next, changed) => seen.push(changed));
     await a.save({ format: 'jpg', autoZip: true });

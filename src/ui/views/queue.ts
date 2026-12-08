@@ -47,7 +47,7 @@ function renderHeader(item: QueueItem, ctx: ViewContext): HTMLElement {
 
   const nameRow = h('div', { className: 'queue-item__name-row' },
     h('div', { className: 'queue-item__name', title: item.name, textContent: item.name }),
-    hasOverrides(item.overrides) && h('span', { className: 'custom-dot', title: t('customBadgeTitle') }));
+    hasOverrides(item.overrides) && h('span', { className: 'custom-dot', title: t('customBadgeTitle'), role: 'img', ariaLabel: t('customBadgeTitle') }));
 
   const size = item.status === 'done'
     ? h('span', null, `${formatBytes(item.sizeBytes)} → ${formatBytes(item.resultSize)} `,
@@ -68,7 +68,9 @@ function renderHeader(item: QueueItem, ctx: ViewContext): HTMLElement {
     iconBtn('✕', t('remove'), () => ctx.remove(item)),
   );
 
-  return h('div', { className: 'queue-item', dataset: { id: item.id } }, thumb, info, actions);
+  const row = h('div', { className: 'queue-item', dataset: { id: item.id } }, thumb, info, actions);
+  row.setAttribute('aria-busy', String(item.status === 'converting'));
+  return row;
 }
 
 function renderPanel(item: QueueItem, ctx: ViewContext): HTMLElement {

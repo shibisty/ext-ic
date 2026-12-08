@@ -21,6 +21,7 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           node tests/e2e/convert.e2e.mjs
+          node tests/e2e/onboarding.e2e.mjs
       - name: Lint Firefox build (addons-linter)
         run: npx --yes addons-linter@10 dist/firefox
       - run: node scripts/zip.mjs

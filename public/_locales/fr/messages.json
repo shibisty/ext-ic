@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Convertisseur d’images (ImageMagick)"
+  },
+  "extDescription": {
+    "message": "Convertir, redimensionner, recadrer et compresser des images en local avec ImageMagick WebAssembly. Rien n’est envoyé."
+  },
+  "contextMenuConvert": {
+    "message": "Convertir avec Image Converter"
+  },
+  "contextMenuOpenPanel": {
+    "message": "Ouvrir le panneau Image Converter"
+  }
+}

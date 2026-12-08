@@ -10,6 +10,7 @@ const api: Api = ((globalThis as { browser?: Api }).browser ?? chrome) as Api;
 
 const MENU_CONVERT = 'ic-convert-image';
 const MENU_OPEN = 'ic-open-panel';
+const ONBOARDING_KEY = 'ic_onboarding';
 
 function msg(key: string, fallback: string): string {
   try { return api.i18n.getMessage(key) || fallback; } catch { return fallback; }
@@ -22,7 +23,22 @@ async function createMenus(): Promise<void> {
   api.contextMenus.create({ id: MENU_OPEN, title: msg('contextMenuOpenPanel', 'Open Image Converter panel'), contexts: ['action'] });
 }
 
-api.runtime.onInstalled.addListener(() => void createMenus());
+api.runtime.onInstalled.addListener((details) => {
+  void createMenus();
+  if (details.reason === 'install') void welcome();
+});
+
+/**
+ * First install: mark onboarding as pending, then open the converter in a
+ * tab, where the welcome dialog (language, theme, accessibility) and the
+ * tour have room. Updates keep the user's state untouched.
+ */
+async function welcome(): Promise<void> {
+  try {
+    await api.storage.local.set({ [ONBOARDING_KEY]: { welcomed: false, tour: 'pending' } });
+    await api.tabs.create({ url: api.runtime.getURL('popup.html?view=tab&welcome=1') });
+  } catch { /* no tabs permission problems expected; never block install */ }
+}
 
 if (api.sidePanel?.setPanelBehavior) {
   api.sidePanel.setPanelBehavior({ openPanelOnActionClick: false }).catch(() => {});

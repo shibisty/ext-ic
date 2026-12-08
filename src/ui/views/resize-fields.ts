@@ -24,6 +24,9 @@ export function renderResizeFields(model: ResizeModel, t: Translator, withInheri
     hh.style.display = model.mode === 'exact' ? '' : 'none';
     w.placeholder = model.mode === 'percent' ? t('percentLabel') : t('widthPlaceholder');
     hh.placeholder = t('heightPlaceholder');
+    // The pair sits under an empty label, so each input names itself.
+    w.setAttribute('aria-label', `${t('resize')}: ${w.placeholder}`);
+    hh.setAttribute('aria-label', `${t('resize')}: ${hh.placeholder}`);
     w.value = model.w;
     hh.value = model.h;
   };

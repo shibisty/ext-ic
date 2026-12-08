@@ -1,6 +1,6 @@
 import { h, field, select } from '../dom';
 import { OPTIM_DEFAULTS, OPTIM_FIELDS, optimFormatKey, type OptimValues } from '../../core/optim';
-import type { Translator } from '../../i18n';
+import type { MessageKey, Translator } from '../../i18n';
 
 /** Dropdowns for the format's optimization options; hides dependent fields. */
 export function renderOptimFields(
@@ -27,14 +27,14 @@ export function renderOptimFields(
   const fields = OPTIM_FIELDS[key].filter((f) => !hidden.includes(f.key));
   if (!fields.length) return null;
   for (const f of fields) {
-    const opts = f.options.map((o): [string, string] => [o.value, o.literal ?? t(o.key ?? o.value)]);
+    const opts = f.options.map((o): [string, string] => [o.value, o.literal ?? t((o.key ?? o.value) as MessageKey)]);
     const s = select(opts, String(values[f.key] ?? ''), (v) => {
       values[f.key] = v;
       refresh();
       onChange({ ...values });
     });
     s.dataset.optim = f.key;
-    fieldEls[f.key] = field(t(f.labelKey), s);
+    fieldEls[f.key] = field(t(f.labelKey as MessageKey), s);
     grid.appendChild(fieldEls[f.key]!);
   }
   refresh();

@@ -8,22 +8,14 @@
  *
  * On a dev machine run `npx playwright install chromium` once.
  */
-import { chromium } from 'playwright';
-import { mkdtempSync, existsSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { launchWithExtension, skipWelcome } from './browser.mjs';
 import { makePng } from '../fixtures/make-png.mjs';
 
-const EXT = resolve('dist/chrome');
-if (!existsSync(join(EXT, 'manifest.json'))) throw new Error('Run `npm run build:chrome` first');
-
-const tmp = mkdtempSync(join(tmpdir(), 'ic-e2e-'));
 // Files are passed as buffers: Playwright silently drops non-ASCII *paths*.
 // The Cyrillic name is on purpose (ZIP UTF-8 flag, download names).
 const pngPath = { name: 'тест gradient.png', mimeType: 'image/png', buffer: makePng(64, 48) };
 const png2Path = { name: 'second.png', mimeType: 'image/png', buffer: makePng(40, 40) };
 
-const executablePath = process.env.CHROMIUM_PATH || (existsSync('/opt/pw-browsers/chromium-1194/chrome-linux/chrome') ? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' : undefined);
 
 let failures = 0;
 const check = (cond, label) => {
@@ -31,24 +23,16 @@ const check = (cond, label) => {
   if (!cond) failures++;
 };
 
-const ctx = await chromium.launchPersistentContext(join(tmp, 'profile'), {
-  executablePath,
-  channel: executablePath ? undefined : 'chromium',
-  headless: true,
-  acceptDownloads: true,
-  args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`],
-});
+const { ctx, extId, url } = await launchWithExtension();
 
 try {
-  let [sw] = ctx.serviceWorkers();
-  sw ??= await ctx.waitForEvent('serviceworker', { timeout: 15000 });
-  const extId = new URL(sw.url()).host;
   check(!!extId, `extension loaded (${extId})`);
 
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  await page.goto(`chrome-extension://${extId}/popup.html?view=tab`);
+  await page.goto(url('popup.html?view=tab'));
+  await skipWelcome(page);
 
   await page.waitForFunction(() => document.querySelector('#engine-dot')?.classList.contains('ok') || document.querySelector('#engine-dot')?.classList.contains('err'), null, { timeout: 60000 });
   const engineOk = await page.$eval('#engine-dot', (d) => d.classList.contains('ok'));
@@ -179,6 +163,7 @@ try {
   // 6) Settings persisted across reload (incl. default resize — lost in v1.0)
   await page.evaluate(() => window.icApp.updateSettings({ resize: { mode: 'percent', w: '25', h: '' }, quality: 75 }));
   await page.reload();
+  await skipWelcome(page);
   await page.waitForSelector('#engine-dot.ok', { timeout: 60000 });
   const persisted = await page.evaluate(() => ({ r: window.icApp.s.resize, q: window.icApp.s.quality, log: window.icApp.s.log.length, zip: window.icApp.s.autoZip }));
   check(persisted.r.mode === 'percent' && persisted.r.w === '25' && persisted.q === 75 && persisted.zip, `settings persisted ${JSON.stringify(persisted)}`);

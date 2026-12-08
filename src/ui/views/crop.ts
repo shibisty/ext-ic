@@ -30,7 +30,7 @@ interface Stage {
   onChange(fn: (c: CropRect) => void): void;
 }
 
-function buildStage(item: QueueItem): Stage {
+function buildStage(item: QueueItem, t: Translator): Stage {
   const nw = item.naturalWidth!;
   const nh = item.naturalHeight!;
   const { w: dw, h: dh, scale } = fitDisplay(nw, nh, STAGE_MAX_W);
@@ -38,6 +38,10 @@ function buildStage(item: QueueItem): Stage {
   const rectEl = h('div', { className: 'crop-rect' },
     ...(['nw', 'ne', 'sw', 'se'] as Corner[]).map((c) => h('div', { className: `crop-handle crop-handle--${c}`, dataset: { corner: c } })));
   const wrap = h('div', { className: 'crop-stage', style: { width: `${dw}px`, height: `${dh}px` } }, img, rectEl);
+  // Pointer-only editor; keyboard users get the X/Y/W/H fields below it.
+  wrap.setAttribute('role', 'img');
+  wrap.setAttribute('aria-label', t('cropArea'));
+  img.alt = '';
 
   let rect: Rect = { x: 0, y: 0, w: dw, h: dh };
   let listener: ((c: CropRect) => void) | null = null;
@@ -92,7 +96,7 @@ function buildStage(item: QueueItem): Stage {
 export async function openCropModal(item: QueueItem, t: Translator, onApply: (crop: CropRect | null) => void): Promise<void> {
   const hasPreview = await ensureNaturalSize(item);
   const m = openModal(t('cropTitle'));
-  const stage = hasPreview ? buildStage(item) : null;
+  const stage = hasPreview ? buildStage(item, t) : null;
   m.modal.appendChild(stage ? stage.wrap : h('div', { className: 'crop-modal__note', textContent: t('cropNoPreview') }));
 
   const num = (label: string) => {

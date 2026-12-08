@@ -1,14 +1,27 @@
-import { h, field, select } from '../dom';
+import { h, field, select, type SelectOption } from '../dom';
+import { renderA11yFields } from './a11y-fields';
+import { defaultA11y } from '../../core/a11y';
+import { LANGS, LANG_NAMES, type LangPref } from '../../i18n';
 import { optimFormatKey } from '../../core/optim';
 import { sanitizeFolder } from '../../core/filenames';
 import { renderOptimFields } from './optim-fields';
 import { renderResizeFields } from './resize-fields';
 import { qualityOptions } from './queue';
 import type { ViewContext } from '../context';
-import type { Lang, Theme, ResizeMode } from '../../core/settings';
+import type { Theme, ResizeMode } from '../../core/settings';
+
+/** "Automatic" + every language under its own name (never translated). */
+export function languageOptions(ctx: ViewContext): SelectOption[] {
+  return [['auto', ctx.t('langAuto')], ...LANGS.map((l): SelectOption => [l, LANG_NAMES[l]])];
+}
+
+/** Marks each language option with its own lang= so screen readers pronounce it right. */
+function tagOptionLanguages(sel: HTMLSelectElement): void {
+  for (const o of Array.from(sel.options)) if (o.value !== 'auto') o.lang = o.value;
+}
 
 function section(title: string, ...children: (Node | false)[]): HTMLElement {
-  return h('div', { className: 'settings-section' }, h('div', { className: 'settings-section__title', textContent: title }), ...children);
+  return h('section', { className: 'settings-section' }, h('h2', { className: 'settings-section__title', textContent: title }), ...children);
 }
 
 function checkbox(label: string, checked: boolean, onChange: (v: boolean) => void, name: string): HTMLElement {
@@ -20,12 +33,26 @@ export function renderSettingsPage(body: HTMLElement, ctx: ViewContext): void {
   const { t, s } = ctx;
   body.replaceChildren();
 
-  const lang = select([['en', 'EN'], ['ru', 'RU']], s.lang, (v) => ctx.updateSettings({ lang: v as Lang }));
+  const lang = select(languageOptions(ctx), s.lang, (v) => ctx.updateSettings({ lang: v as LangPref }));
   lang.name = 'lang';
+  tagOptionLanguages(lang);
   const theme = select([['system', t('themeSystem')], ['light', t('themeLight')], ['dark', t('themeDark')]], s.theme,
     (v) => ctx.updateSettings({ theme: v as Theme }));
   theme.name = 'theme';
-  body.appendChild(section(t('generalSection'), h('div', { className: 'controls-grid' }, field(t('language'), lang), field(t('theme'), theme))));
+  body.appendChild(section(t('generalSection'), h('div', { className: 'controls-grid controls-grid--stack' }, field(t('language'), lang), field(t('theme'), theme))));
+
+  body.appendChild(section(t('a11ySection'),
+    renderA11yFields(s.a11y, t, (a11y) => ctx.updateSettings({ a11y })),
+    h('div', { className: 'settings-actions' },
+      h('button', {
+        className: 'btn btn-ghost', type: 'button', textContent: t('a11yReset'), dataset: { role: 'a11y-reset' },
+        on: { click: () => { ctx.updateSettings({ a11y: defaultA11y(ctx.systemPrefs) }); renderSettingsPage(body, ctx); } },
+      }),
+      h('button', {
+        className: 'btn btn-primary', type: 'button', textContent: t('startTour'), dataset: { role: 'settings-tour' },
+        on: { click: () => ctx.startTour() },
+      })),
+  ));
 
   const folder = h('input', { type: 'text', name: 'saveFolder', placeholder: t('saveFolderPlaceholder'), value: s.saveFolder });
   folder.addEventListener('change', () => {

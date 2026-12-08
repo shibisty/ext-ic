@@ -29,13 +29,16 @@ export function upsertPreset(list: readonly Preset[], preset: Preset): Preset[] 
   return copy;
 }
 
-type T = (key: string) => string;
+/** Only the keys the summary needs, so any full translator fits. */
+type T = (key: 'presetQualityWord' | 'pngModeLossy' | 'pngModeLossless' | 'webpLossless' | 'jpgProgressive') => string;
 
 export function summarizePreset(preset: Preset, t: T): string {
   const parts = [`${t('presetQualityWord')} ${preset.quality}%`];
   if (preset.resizeMode === 'percent' && preset.resizeW) parts.push(`${preset.resizeW}%`);
   else if (preset.resizeMode === 'exact' && (preset.resizeW || preset.resizeH)) {
-    parts.push(`${preset.resizeW || '?'}×${preset.resizeH || '?'}`);
+    // One side only keeps the aspect ratio: ↔ width / ↕ height.
+    if (preset.resizeW && preset.resizeH) parts.push(`${preset.resizeW}×${preset.resizeH}`);
+    else parts.push(preset.resizeW ? `↔ ${preset.resizeW}` : `↕ ${preset.resizeH}`);
   }
   const key = optimFormatKey(preset.format);
   if (preset.optim && key) {
